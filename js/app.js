@@ -57,6 +57,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (MLForge.dsde.app) MLForge.dsde.app.init();
   }
 
+  // 3h. Initialize FastAPI Backend Engineering Module
+  if (MLForge.fastapi) {
+    if (MLForge.fastapi.router) MLForge.fastapi.router.init();
+    if (MLForge.fastapi.app) MLForge.fastapi.app.init();
+  }
+
   // 4. Bind Global Top-Bar & Sidebar Event Listeners
   const sidebarCollapseBtn = document.getElementById('sidebar-collapse-btn');
   if (sidebarCollapseBtn) {

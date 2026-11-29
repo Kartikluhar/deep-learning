@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="css/sql.css">
   <link rel="stylesheet" href="css/devops.css">
   <link rel="stylesheet" href="css/dsde.css">
+  <link rel="stylesheet" href="css/fastapi.css">
   <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body>
@@ -490,6 +491,72 @@
           </div>
         </div>
 
+        <!-- Group: FastAPI Backend Engineering -->
+        <div class="nav-group sidebar-fastapi-section" id="sidebar-fastapi-group">
+          <div class="nav-group-title" style="color: #14b8a6; display: flex; align-items: center; justify-content: space-between;">
+            <span>FastAPI Backend</span>
+            <span class="badge badge-fastapi" style="font-size: 0.6rem;">PRO</span>
+          </div>
+
+          <a href="#fastapi/dashboard" class="nav-item" id="nav-fastapi-dashboard">
+            <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span class="nav-item-text">FastAPI Overview</span>
+          </a>
+
+          <a href="#fastapi/roadmap" class="nav-item" id="nav-fastapi-roadmap">
+            <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+            <span class="nav-item-text">Learning Roadmap</span>
+            <span class="nav-item-badge" style="background: var(--color-fastapi-light); color: #14b8a6;">26</span>
+          </a>
+
+          <a href="#fastapi/modules" class="nav-item" id="nav-fastapi-modules">
+            <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            <span class="nav-item-text">Modules &amp; Topics</span>
+          </a>
+
+          <a href="#fastapi/playground" class="nav-item" id="nav-fastapi-playground">
+            <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <span class="nav-item-text">Interactive Tools</span>
+            <span class="nav-item-badge">10</span>
+          </a>
+
+          <a href="#fastapi/projects" class="nav-item" id="nav-fastapi-projects">
+            <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            <span class="nav-item-text">Practical Projects</span>
+            <span class="nav-item-badge" style="background: rgba(16, 185, 129, 0.15); color: #10b981;">21</span>
+          </a>
+
+          <a href="#fastapi/interview" class="nav-item" id="nav-fastapi-interview">
+            <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <span class="nav-item-text">Interview Prep</span>
+          </a>
+
+          <a href="#fastapi/practice" class="nav-item" id="nav-fastapi-practice">
+            <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            <span class="nav-item-text">Coding Practice</span>
+            <span class="nav-item-badge">14</span>
+          </a>
+
+          <a href="#fastapi/progress" class="nav-item" id="nav-fastapi-progress">
+            <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <span class="nav-item-text">My Progress</span>
+          </a>
+
+          <!-- Collapsible Syllabus Accordion -->
+          <div class="sidebar-collapsible" style="margin-top: 0.25rem;">
+            <button class="sidebar-accordion-trigger" id="fastapi-topics-accordion-btn" type="button">
+              <span style="display: flex; align-items: center; gap: 0.5rem;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                <span>FastAPI Syllabus (26)</span>
+              </span>
+              <svg class="accordion-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="sidebar-accordion-content sidebar-fastapi-accordion-content" id="fastapi-topics-subnav">
+              <!-- Dynamically populated with all 26 FastAPI modules -->
+            </div>
+          </div>
+        </div>
+
         <!-- Group 2: Knowledge Curriculum -->
         <div class="nav-group">
           <div class="nav-group-title">Knowledge Curriculum</div>
@@ -711,6 +778,20 @@
   <script src="js/dsde/dsde-calculators.js?v=1"></script>
   <script src="js/dsde/dsde-router.js?v=1"></script>
   <script src="js/dsde/dsde-app.js?v=1"></script>
+
+  <!-- FastAPI Backend Engineering Module -->
+  <script src="js/fastapi/fastapi-storage.js?v=1"></script>
+  <script src="js/fastapi/fastapi-highlighter.js?v=1"></script>
+  <script src="js/fastapi/fastapi-diagrams.js?v=1"></script>
+  <script src="js/fastapi/fastapi-data-modules-1.js?v=1"></script>
+  <script src="js/fastapi/fastapi-data-modules-2.js?v=1"></script>
+  <script src="js/fastapi/fastapi-data-modules-3.js?v=1"></script>
+  <script src="js/fastapi/fastapi-data-modules-4.js?v=1"></script>
+  <script src="js/fastapi/fastapi-data-projects.js?v=1"></script>
+  <script src="js/fastapi/fastapi-data-practice.js?v=1"></script>
+  <script src="js/fastapi/fastapi-tools.js?v=1"></script>
+  <script src="js/fastapi/fastapi-router.js?v=1"></script>
+  <script src="js/fastapi/fastapi-app.js?v=1"></script>
 
   <script src="js/search.js?v=3"></script>
   <script src="js/router.js?v=3"></script>

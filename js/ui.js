@@ -142,6 +142,45 @@ MLForge.ui = (function () {
       const isSysDesign = (window.location.hash || '').startsWith('#sysdesign');
       const isSQL = (window.location.hash || '').startsWith('#sql');
       const isDevOps = (window.location.hash || '').startsWith('#devops');
+      const isFastAPI = (window.location.hash || '').startsWith('#fastapi');
+
+      if (isFastAPI) {
+        const lastMod = (MLForge.fastapi && MLForge.fastapi.storage) ? MLForge.fastapi.storage.getLastTopic() : null;
+        panel.innerHTML = `
+          <div class="context-panel-header">
+            <div class="context-panel-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#14b8a6" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              FastAPI Companion
+            </div>
+          </div>
+          <div class="card" style="padding: 1rem;">
+            <div style="font-size: 0.775rem; font-weight: 700; text-transform: uppercase; color: #14b8a6; margin-bottom: 0.5rem;">Quick Navigation</div>
+            <div style="display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.8rem;">
+              <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-secondary);">Omnisearch</span> <kbd style="background: var(--bg-badge); padding: 2px 6px; border-radius: 4px; font-family: var(--font-mono); font-size: 0.7rem;">Ctrl+K</kbd></div>
+              <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-secondary);">Roadmap (26)</span> <a href="#fastapi/roadmap" style="color: #14b8a6;">Open &rarr;</a></div>
+              <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-secondary);">Interactive Tools (10)</span> <a href="#fastapi/playground" style="color: #14b8a6;">Open &rarr;</a></div>
+              <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-secondary);">Projects (21)</span> <a href="#fastapi/projects" style="color: #14b8a6;">Open &rarr;</a></div>
+              <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-secondary);">Diagrams (7)</span> <a href="#fastapi/diagrams" style="color: #14b8a6;">Open &rarr;</a></div>
+            </div>
+          </div>
+          <div class="card" style="padding: 1rem;">
+            <div style="font-size: 0.775rem; font-weight: 700; text-transform: uppercase; color: #10b981; margin-bottom: 0.5rem;">Golden FastAPI Rules</div>
+            <ul style="font-size: 0.8rem; color: var(--text-secondary); display: flex; flex-direction: column; gap: 0.5rem; line-height: 1.4;">
+              <li>• <strong>Never Block Event Loop:</strong> Keep blocking sync code in regular <code>def</code> routes; use <code>await</code> only with async drivers (<code>httpx</code>, <code>asyncpg</code>).</li>
+              <li>• <strong>Pydantic v2:</strong> Use <code>ConfigDict</code>, <code>@field_validator</code>, and <code>.model_dump(exclude_unset=True)</code>.</li>
+              <li>• <strong>SQLAlchemy 2.0:</strong> Use <code>DeclarativeBase</code>, <code>Mapped</code>, <code>select()</code>, and <code>selectinload()</code>.</li>
+              <li>• <strong>Lifespan:</strong> Load ML models and HTTPX pools in <code>@asynccontextmanager lifespan</code>.</li>
+            </ul>
+          </div>
+          ${lastMod ? `
+            <div class="card" style="padding: 1rem;">
+              <div style="font-size: 0.775rem; font-weight: 700; text-transform: uppercase; color: #38bdf8; margin-bottom: 0.4rem;">Last Visited Module</div>
+              <a href="#fastapi/topic/${lastMod.id}" style="font-size: 0.84rem; font-weight: 600; color: var(--text-main); text-decoration: none;">M${lastMod.moduleNumber}: ${lastMod.title} &rarr;</a>
+            </div>
+          ` : ''}
+        `;
+        return;
+      }
 
       if (isDevOps) {
         panel.innerHTML = `

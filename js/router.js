@@ -94,6 +94,12 @@ MLForge.router = (function () {
           return;
         }
         break;
+      case 'fastapi':
+        if (window.MLForge && window.MLForge.fastapi && window.MLForge.fastapi.router) {
+          window.MLForge.fastapi.router.handleRoute(parts.slice(1));
+          return;
+        }
+        break;
       default:
         renderDashboard();
         break;
@@ -247,6 +253,26 @@ MLForge.router = (function () {
             </div>
           </div>
           <svg id="dash-mini-svg" viewBox="0 0 320 120" preserveAspectRatio="xMidYMid meet" style="width: 100%; height: 120px; background: var(--bg-app); border-radius: var(--radius-md); border: 1px solid var(--border-subtle);"></svg>
+        </div>
+      </section>
+
+      <!-- FastAPI Backend Engineering Highlight -->
+      <section style="margin-bottom: 2rem; background: linear-gradient(135deg, rgba(0, 150, 136, 0.14) 0%, rgba(16, 185, 129, 0.08) 100%); border: 1px solid rgba(20, 184, 166, 0.32); border-radius: var(--radius-lg); padding: 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap;">
+        <div style="flex: 1; min-width: 280px;">
+          <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
+            <span class="badge" style="background: rgba(20, 184, 166, 0.2); color: #14b8a6; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;">NEW BACKEND TRACK</span>
+            <span style="font-size: 0.8rem; color: var(--text-muted);">Beginner to Production &amp; AI/ML Serving</span>
+          </div>
+          <h2 style="font-size: 1.35rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.35rem;">FastAPI Production Backend Platform</h2>
+          <p style="font-size: 0.875rem; color: var(--text-secondary); line-height: 1.5; margin: 0;">Master ASGI, Pydantic v2, Dependency Injection, SQLAlchemy 2.0 + Alembic, JWT &amp; Argon2 Auth, WebSockets, Pytest, Docker, Microservices, and AI/ML Model Serving across 26 modules, 10 interactive tools, and 21 real projects.</p>
+        </div>
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+          <a href="#fastapi/dashboard" class="btn btn-primary" style="background: linear-gradient(135deg, #009688 0%, #10b981 100%); border: none;">
+            Explore FastAPI Hub &rarr;
+          </a>
+          <a href="#fastapi/playground" class="btn btn-secondary" style="border-color: rgba(20, 184, 166, 0.4); color: #14b8a6;">
+            Interactive Tools (10)
+          </a>
         </div>
       </section>
 
