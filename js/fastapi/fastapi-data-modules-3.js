@@ -1,7 +1,7 @@
 /**
- * MLForge FastAPI Curriculum — Modules 15 to 20
- * External APIs & Webhooks, WebSockets & SSE, OpenAPI Docs,
- * Pytest Testing Suite, OWASP Security Best Practices, and Performance Optimization.
+ * MLForge FastAPI Curriculum — Modules 15 to 20 (Rewritten in Simple English)
+ * Covers: External APIs & Webhooks, WebSockets & SSE, OpenAPI Docs,
+ * Pytest Testing, API Security Best Practices, and Performance Optimization.
  */
 
 window.MLForge = window.MLForge || {};
@@ -18,121 +18,138 @@ MLForge.fastapi.data.modulesPart3 = [
     title: "External API Integration (HTTPX, Retries & Webhooks)",
     phase: "Intermediate",
     readTime: "22 min",
-    summary: "Integrate third-party APIs cleanly with HTTPX AsyncClient, timeouts, exponential-backoff retries, rate-limit handling, shared client lifecycle, and cryptographically verified incoming Webhooks (HMAC-SHA256).",
+    summary: "Learn how your FastAPI app calls other APIs (like Stripe or OpenAI) safely using HTTPX, timeouts, and retries—and how to verify incoming Webhooks so strangers cannot send fake events.",
     checklist: [
-      "Replace requests with httpx.AsyncClient in async FastAPI services",
-      "Enforce strict connect/read timeouts and retry transient 429/5xx errors",
-      "Build clean client wrapper classes injecting API keys and bearer headers",
-      "Verify incoming Webhook HMAC signatures using hmac.compare_digest()"
+      "Use httpx.AsyncClient instead of requests in async FastAPI endpoints",
+      "Always set timeouts and retry temporary errors (429, 502, 503)",
+      "Send API keys and Bearer headers cleanly",
+      "Check Webhook HMAC signatures safely using hmac.compare_digest()"
     ],
-    intro: "Modern backends rarely live in isolation—they call Stripe for payments, OpenAI/Anthropic for AI, SendGrid for emails, and GitHub for webhooks. Doing this safely requires timeouts, retries, and signature verification.",
     whatIsIt: `
-      <p><strong>External API Integration</strong> covers outbound HTTP calls from FastAPI (using <code>httpx</code>) and inbound event notifications from third-party providers (<strong>Webhooks</strong>).</p>
+      <p><strong>External API Integration</strong> means two things: (1) your FastAPI app calling another company's API (like Stripe for payments or OpenAI for AI answers), and (2) receiving <strong>Webhooks</strong>—automatic messages those services send to your server when something happens.</p>
     `,
     whyUseIt: `
       <ul>
-        <li><strong>Async Compatibility:</strong> <code>requests</code> is synchronous and blocks FastAPI's event loop; <code>httpx</code> supports both sync and async APIs with HTTP/2 and connection pooling.</li>
-        <li><strong>Resilience:</strong> External APIs hang or return temporary 502/429 errors—explicit timeouts prevent your worker pool from locking up.</li>
+        <li><strong>Don't Freeze Your Server:</strong> If a third-party server goes down and you forget a <strong>timeout</strong>, your users sit waiting forever.</li>
+        <li><strong>Retry Temporary Glitches:</strong> Sometimes an outside API fails for half a second (503) or says "slow down" (429). Retrying 2–3 times fixes it automatically.</li>
+        <li><strong>Block Fake Webhooks:</strong> Anyone on the internet can POST fake JSON to your <code>/webhooks/stripe</code> URL saying "Order Paid!" Checking the secret <strong>HMAC signature</strong> proves the message truly came from Stripe or GitHub.</li>
       </ul>
     `,
-    howItWorks: `
-      <p>Create one shared <code>httpx.AsyncClient(timeout=5.0)</code> during FastAPI's <code>lifespan</code> startup and inject it via <code>Depends()</code>. For incoming webhooks (e.g., Stripe or GitHub), read the raw request body bytes, compute an HMAC-SHA256 digest with your webhook secret, and compare using constant-time <code>hmac.compare_digest()</code>.</p>
-    `,
-    realWorldUseCase: "A SaaS billing service receives Stripe <code>invoice.paid</code> webhooks, validates the <code>Stripe-Signature</code> HMAC header, and triggers an idempotent database subscription upgrade.",
     easyExplanation: `
       <div class="fastapi-callout-analogy">
-        <strong>Registered Mail Analogy:</strong> Calling an external API without a timeout is like dialing a helpline and holding forever even if nobody answers. A <strong>Webhook</strong> is the opposite—instead of calling every 5 seconds asking "Did the package arrive?", you leave your address and require a wax seal (<strong>HMAC signature</strong>) so strangers can't send fake delivery notices!
+        <strong>Phone Call vs Doorbell Seal Example:</strong><br>
+        • Calling an external API with <code>httpx</code> and a <strong>timeout</strong> is like calling a delivery shop: if nobody picks up in 5 seconds, hang up and try again instead of holding the phone for an hour.<br>
+        • A <strong>Webhook</strong> is the opposite: instead of calling them repeatedly, you give them your address so they ring your doorbell when the package arrives—and they stamp the letter with a secret wax seal (<strong>HMAC signature</strong>) so pranksters can't fake a delivery!
       </div>
     `,
+    howItWorks: `
+      <p><strong>Calling Out (HTTPX):</strong> Create an <code>httpx.AsyncClient</code> with explicit connect/read timeouts. Send your API key in headers, check status codes, and retry only temporary 429/5xx errors with short waits (0.5s, 1s, 2s).</p>
+      <p><strong>Receiving Webhooks:</strong> Read the raw request bytes (<code>await request.body()</code>), compute a SHA-256 hash using your shared webhook secret, and compare it against the provider's header using <code>hmac.compare_digest()</code>.</p>
+    `,
     subtopicsHtml: `
-      <h3>Requests vs HTTPX</h3>
+      <h3><code>requests</code> vs <code>httpx</code></h3>
       <ul>
-        <li><strong>Requests:</strong> Sync-only, HTTP/1.1 only, blocks <code>async def</code> routes.</li>
-        <li><strong>HTTPX:</strong> Familiar <code>requests</code>-like API, native <code>async/await</code>, HTTP/2 support, connection pooling, and used internally by FastAPI's <code>TestClient</code>!</li>
+        <li><strong><code>requests</code>:</strong> Sync only. If you put it inside <code>async def</code>, it freezes the Event Loop.</li>
+        <li><strong><code>httpx</code>:</strong> Looks almost identical to <code>requests</code>, works with <code>async</code>/<code>await</code>, supports timeouts and HTTP/2, and is built right into FastAPI's <code>TestClient</code>.</li>
       </ul>
     `,
+    intro: "Let's write a helper that calls an external API with timeouts and automatic retries, plus a secure GitHub/Stripe webhook endpoint.",
     codeExamples: [
       {
+        goal: "Call an external API safely with timeouts & retries, and verify an incoming webhook's HMAC signature.",
         label: "integrations/client_and_webhook.py",
         lang: "python",
-        code: `import hashlib
+        code: `import asyncio
+import hashlib
 import hmac
-import asyncio
 import httpx
 from fastapi import APIRouter, Header, HTTPException, Request
 
 router = APIRouter(prefix="/integrations", tags=["External APIs"])
-WEBHOOK_SECRET = b"whsec_super_secret_key"
+WEBHOOK_SECRET = b"my_shared_webhook_secret"
 
 
-async def call_with_retries(client: httpx.AsyncClient, url: str, api_key: str, retries: int = 3) -> dict:
+async def fetch_with_retry(client: httpx.AsyncClient, url: str, api_key: str, retries: int = 3) -> dict:
     for attempt in range(retries):
         try:
-            resp = await client.get(
+            res = await client.get(
                 url,
                 headers={"Authorization": f"Bearer {api_key}"},
                 timeout=httpx.Timeout(connect=2.0, read=5.0, write=5.0, pool=2.0),
             )
-            if resp.status_code in {429, 502, 503, 504} and attempt < retries - 1:
+            # Retry only temporary rate-limit or server errors
+            if res.status_code in {429, 502, 503, 504} and attempt < retries - 1:
                 await asyncio.sleep(0.5 * (2 ** attempt))
                 continue
-            resp.raise_for_status()
-            return resp.json()
+            res.raise_for_status()
+            return res.json()
         except httpx.TimeoutException:
             if attempt == retries - 1:
-                raise HTTPException(status_code=504, detail="Upstream API timed out")
+                raise HTTPException(status_code=504, detail="External API timed out")
             await asyncio.sleep(0.5 * (2 ** attempt))
-    raise HTTPException(status_code=502, detail="Upstream API failed")
+    raise HTTPException(status_code=502, detail="External API failed")
 
 
 @router.post("/webhooks/github")
-async def receive_webhook(
-    request: Request,
-    x_hub_signature_256: str = Header(...),
-):
-    raw_body = await request.body()
-    expected = "sha256=" + hmac.new(WEBHOOK_SECRET, raw_body, hashlib.sha256).hexdigest()
+async def github_webhook(request: Request, x_hub_signature_256: str = Header(...)):
+    # Always read EXACT raw bytes before parsing JSON!
+    raw_bytes = await request.body()
+    expected_sig = "sha256=" + hmac.new(WEBHOOK_SECRET, raw_bytes, hashlib.sha256).hexdigest()
 
-    # Constant-time comparison defeats timing attacks
-    if not hmac.compare_digest(expected, x_hub_signature_256):
-        raise HTTPException(status_code=401, detail="Invalid webhook signature")
+    # Safe constant-time check
+    if not hmac.compare_digest(expected_sig, x_hub_signature_256):
+        raise HTTPException(status_code=401, detail="Fake or invalid webhook signature")
 
     event = await request.json()
-    return {"received": True, "event_action": event.get("action")}`
+    return {"received": True, "action": event.get("action")}`,
+        method: "POST",
+        url: "http://127.0.0.1:8000/integrations/webhooks/github",
+        statusCode: "200 OK (or 401 if signature fails)",
+        output: `{
+  "received": true,
+  "action": "opened"
+}`
       }
     ],
+    flowSummary: "GitHub sends POST to /webhooks/github -> FastAPI reads raw body bytes -> computes expected SHA-256 HMAC using WEBHOOK_SECRET -> compares safely with X-Hub-Signature-256 -> only runs event logic if signature matches.",
     lineByLine: [
-      { code: "httpx.Timeout(connect=2.0, read=5.0, ...)", explanation: "Always bound connect and read waits so a slow third-party API cannot freeze your workers." },
-      { code: "if resp.status_code in {429, 502, 503, 504}:", explanation: "Retries only transient rate-limit or gateway errors with exponential backoff (0.5s, 1s, 2s)." },
-      { code: "raw_body = await request.body()", explanation: "HMAC signatures must be computed over exact raw bytes—never re-serialized JSON." },
-      { code: "hmac.compare_digest(expected, received)", explanation: "Constant-time string comparison preventing cryptographic timing side-channel leaks." }
+      { code: "httpx.Timeout(connect=2.0, read=5.0, ...)", explanation: "Limits how long we wait to connect and read so slow third-party servers never freeze us." },
+      { code: "await asyncio.sleep(0.5 * (2 ** attempt))", explanation: "Waits 0.5s, then 1s, then 2s between retries (called exponential backoff)." },
+      { code: "raw_bytes = await request.body()", explanation: "Gets the exact raw bytes sent over the network, required for matching signatures." },
+      { code: "hmac.compare_digest(expected_sig, header)", explanation: "Compares two secret signatures safely without leaking timing clues." }
     ],
+    realWorldUseCase: "Payment confirmations (Stripe), shipping updates, AI API calls, weather/currency lookups, and GitHub push automations.",
     commonMistakes: [
-      "Parsing JSON via a Pydantic body parameter before verifying a webhook signature—JSON formatting/whitespace changes break the HMAC hash!",
-      "Retrying HTTP <code>400</code> or <code>401</code> errors—client mistakes won't fix themselves on retry and waste quota."
+      "Accepting a Pydantic model on a webhook route and converting it back to JSON to check the signature—tiny spacing changes break the HMAC hash! Always hash <code>await request.body()</code>.",
+      "Retrying <code>400 Bad Request</code> or <code>401 Wrong API Key</code> errors—those won't fix themselves on retry."
     ],
     bestPractices: [
-      "Reuse a single <code>httpx.AsyncClient</code> stored on <code>app.state</code> during <code>lifespan</code> to reuse TCP/TLS connections.",
-      "Make webhook handlers <strong>idempotent</strong> (store processed <code>event_id</code>) because providers may deliver the same webhook twice."
+      "Create one shared <code>httpx.AsyncClient</code> at app startup (in <code>lifespan</code>) so connections are reused.",
+      "Save processed webhook event IDs so if a provider accidentally sends the same webhook twice, you don't charge or email a customer twice."
+    ],
+    quickRevision: [
+      "Use <code>httpx.AsyncClient</code> with timeouts in async FastAPI apps.",
+      "Retry only temporary network/5xx/429 errors, never 400/401 errors.",
+      "Always verify Webhook signatures using raw <code>await request.body()</code> and <code>hmac.compare_digest()</code>."
     ],
     relatedConcepts: [
-      { id: "module-14-async", label: "Module 14: Async Programming" },
-      { id: "module-21-advanced", label: "Module 21: Lifespan & app.state" }
+      { id: "module-14-async", label: "Module 14: Async FastAPI" },
+      { id: "module-21-advanced", label: "Module 21: Sharing HTTPX Client in Lifespan" }
     ],
     interviewQuestions: [
       {
-        q: "Why must you read raw request.body() bytes instead of a Pydantic model when validating webhook signatures?",
-        a: "Providers sign the exact raw byte payload sent over HTTP. Re-encoding a parsed dict/model alters key ordering or whitespace, causing signature verification to fail.",
-        followUp: "Why use hmac.compare_digest instead of ==? (== short-circuits on the first mismatched byte, leaking timing information.)"
+        q: "Why do we read raw request.body() bytes instead of a Pydantic model when verifying a webhook?",
+        a: "Providers sign the exact raw bytes they sent. If FastAPI parses JSON into a Pydantic object and turns it back into text, spacing or key order changes and the signature won't match.",
+        followUp: "Why use hmac.compare_digest() instead of ==? (Normal == stops at the first wrong character, which can leak timing clues; compare_digest always takes the same time.)"
       }
     ],
     exercises: [
       {
         id: "ex-m15-1",
         difficulty: "Medium",
-        title: "Resilient Weather Proxy",
-        prompt: "Build GET /weather/{city} using httpx.AsyncClient with a 3s timeout, catching httpx.HTTPStatusError and returning 502 Bad Gateway on upstream failure.",
-        hint: "Use try/except (httpx.TimeoutException, httpx.HTTPStatusError)."
+        title: "Weather API Proxy",
+        prompt: "Create GET /weather/{city} using httpx.AsyncClient with a 3-second timeout. Return 504 if it times out.",
+        hint: "Catch httpx.TimeoutException and raise HTTPException(status_code=504, detail='Timed out')."
       }
     ]
   },
@@ -146,48 +163,59 @@ async def receive_webhook(
     title: "WebSockets and Real-Time Communication (WS, Redis Pub/Sub & SSE)",
     phase: "Advanced",
     readTime: "24 min",
-    summary: "Build real-time chat rooms, live dashboards, and notifications using FastAPI WebSockets, ConnectionManager, JWT WebSocket auth, horizontal scaling via Redis Pub/Sub, and Server-Sent Events (SSE).",
+    summary: "Learn how live two-way WebSockets work, how to build a chat room with ConnectionManager, how to check tokens on WebSocket connect, how Redis Pub/Sub scales across servers, and when to use SSE instead.",
     checklist: [
-      "Understand HTTP vs WebSockets vs Server-Sent Events (SSE) vs Polling",
-      "Implement @app.websocket endpoints with accept, receive, send, and WebSocketDisconnect",
-      "Build a multi-client ConnectionManager for rooms and broadcasting",
-      "Authenticate WebSockets and scale across multiple workers with Redis Pub/Sub"
+      "Compare WebSockets vs Server-Sent Events (SSE) vs Polling",
+      "Accept WebSocket connections, send/receive messages, and handle disconnects",
+      "Build a ConnectionManager for chat rooms and broadcasts",
+      "Scale WebSockets across multiple server workers using Redis Pub/Sub"
     ],
-    intro: "HTTP is request-response: the server cannot speak until the client asks. For live chat, collaborative cursors, stock tickers, or LLM token streaming, FastAPI provides native WebSockets and Streaming SSE.",
     whatIsIt: `
-      <p>A <strong>WebSocket</strong> upgrades an HTTP connection via a <code>101 Switching Protocols</code> handshake into a persistent, full-duplex TCP tunnel where client and server push messages simultaneously.</p>
+      <p>Normal HTTP works like walkie-talkies where the server can only speak when the client asks first. A <strong>WebSocket</strong> opens a permanent two-way tunnel so the server and browser can send messages to each other anytime, instantly.</p>
+      <p><strong>SSE (Server-Sent Events)</strong> is a simpler one-way live stream over normal HTTP where only the server pushes updates to the browser (like ChatGPT typing word by word).</p>
     `,
     whyUseIt: `
       <ul>
-        <li><strong>Low Latency:</strong> No repeated HTTP headers or TCP handshakes for every message.</li>
-        <li><strong>Bi-Directional:</strong> Both client and server initiate events anytime.</li>
+        <li><strong>Instant Live Updates:</strong> Chat apps, live sports scores, stock prices, and multiplayer apps cannot wait for the user to hit Refresh.</li>
+        <li><strong>Much Faster Than Polling:</strong> Repeatedly asking the server "Any new messages?" every 2 seconds wastes huge battery and server CPU.</li>
       </ul>
     `,
-    howItWorks: `
-      <p>A <code>ConnectionManager</code> tracks active <code>WebSocket</code> objects in memory (or per room). When one user sends a message, the manager broadcasts it to every socket in that room. When scaling beyond 1 Uvicorn worker, each worker subscribes to a <strong>Redis Pub/Sub</strong> channel so a message arriving on Worker A broadcasts to clients connected on Worker B.</p>
-    `,
-    realWorldUseCase: "Real-time AI coding assistants stream tokens via SSE, while multiplayer whiteboards, live trading dashboards, and team chat apps use WebSockets + Redis Pub/Sub.",
     easyExplanation: `
       <div class="fastapi-callout-analogy">
-        <strong>Communication Analogy:</strong> <strong>Polling</strong> is calling a pizza shop every 10 seconds asking "Is it ready?". <strong>SSE</strong> is the shop texting you updates one-way ("Baking... Out for delivery!"). A <strong>WebSocket</strong> is an open phone call where both of you talk freely at the same time!
+        <strong>Pizza Shop Communication Example:</strong><br>
+        • <strong>Polling:</strong> You call the pizza shop every 30 seconds asking "Is my pizza ready?" (annoying &amp; wasteful).<br>
+        • <strong>SSE (1-Way Stream):</strong> The pizza shop texts your phone live updates: "In oven... Out for delivery!" (only they send updates to you).<br>
+        • <strong>WebSocket (2-Way Tunnel):</strong> You and the chef stay on an open phone call where both of you can talk anytime!
       </div>
+    `,
+    howItWorks: `
+      <p>Step-by-step WebSocket flow:</p>
+      <ol>
+        <li>The browser sends a special HTTP upgrade request (called the <strong>WebSocket Handshake</strong>) to <code>ws://...</code>.</li>
+        <li>Your FastAPI <code>@router.websocket("/ws/{room}")</code> route checks the auth token, then calls <code>await websocket.accept()</code>.</li>
+        <li>A <code>ConnectionManager</code> stores active sockets in a room list. Inside a <code>while True:</code> loop, FastAPI waits for <code>await websocket.receive_text()</code> and broadcasts messages to everyone in that room.</li>
+        <li>When a user closes their browser tab, FastAPI raises <code>WebSocketDisconnect</code> so we remove them cleanly.</li>
+        <li><strong>Scaling to Multiple Workers:</strong> If you run 4 Uvicorn workers, User A (on Worker 1) and User B (on Worker 2) are in different Python processes! Connect all workers to <strong>Redis Pub/Sub</strong> so when Worker 1 publishes a chat message to Redis, all 4 workers receive it and forward it to their connected browsers.</li>
+      </ol>
     `,
     subtopicsHtml: `
       <h3>WebSockets vs SSE vs Polling</h3>
       <div class="fastapi-table-wrap">
         <table class="fastapi-table">
-          <thead><tr><th>Tech</th><th>Direction</th><th>Protocol</th><th>Best Use Case</th></tr></thead>
+          <thead><tr><th>Tool</th><th>Direction</th><th>Best Used For</th></tr></thead>
           <tbody>
-            <tr><td><strong>WebSockets</strong></td><td>Full-Duplex (2-way)</td><td><code>ws://</code> / <code>wss://</code></td><td>Chat apps, multiplayer games, live collaboration</td></tr>
-            <tr><td><strong>SSE (Server-Sent Events)</strong></td><td>Server -> Client (1-way)</td><td>Standard HTTP <code>text/event-stream</code></td><td>LLM token streaming, live notifications, news feeds</td></tr>
-            <tr><td><strong>Polling</strong></td><td>Client asks repeatedly</td><td>HTTP GET</td><td>Simple low-frequency status checks</td></tr>
+            <tr><td><strong>WebSockets</strong></td><td>Two-Way (Client &lt;-&gt; Server)</td><td>Live chat rooms, multiplayer games, shared whiteboards</td></tr>
+            <tr><td><strong>SSE (Server-Sent Events)</strong></td><td>One-Way (Server -&gt; Client)</td><td>AI/LLM word-by-word replies, live notifications, progress bars</td></tr>
+            <tr><td><strong>Polling</strong></td><td>Client keeps asking</td><td>Simple background status checks every 30 seconds</td></tr>
           </tbody>
         </table>
       </div>
     `,
+    intro: "Let's build a simple room-based WebSocket chat with token checking and a live SSE notification stream.",
     codeExamples: [
       {
-        label: "routers/realtime.py — ConnectionManager, WebSocket Auth & SSE",
+        goal: "Manage multiple users in chat rooms via ConnectionManager, check a token on connect, and stream SSE notifications.",
+        label: "routers/realtime.py",
         lang: "python",
         code: `import asyncio
 from fastapi import APIRouter, Query, WebSocket, WebSocketDisconnect, status
@@ -198,6 +226,7 @@ router = APIRouter(tags=["Real-Time"])
 
 class ConnectionManager:
     def __init__(self):
+        # Keeps a list of connected sockets per room name
         self.rooms: dict[str, list[WebSocket]] = {}
 
     async def connect(self, room: str, ws: WebSocket):
@@ -220,9 +249,9 @@ manager = ConnectionManager()
 
 
 @router.websocket("/ws/chat/{room}")
-async def chat_endpoint(websocket: WebSocket, room: str, token: str = Query(...)):
-    # Authenticate before or right on handshake
-    if token != "valid-jwt-demo":
+async def chat_room(websocket: WebSocket, room: str, token: str = Query(...)):
+    # Check auth token before accepting connection
+    if token != "valid-demo-token":
         await websocket.close(code=status.WS_1008_POLICY_VIOLATION)
         return
 
@@ -233,51 +262,64 @@ async def chat_endpoint(websocket: WebSocket, room: str, token: str = Query(...)
             await manager.broadcast(room, f"[{room}] {text}")
     except WebSocketDisconnect:
         manager.disconnect(room, websocket)
-        await manager.broadcast(room, "A user left the chat")
+        await manager.broadcast(room, "Someone left the room")
 
 
-@router.get("/sse/notifications")
-async def sse_stream():
-    async def event_generator():
+@router.get("/sse/alerts")
+async def sse_alerts():
+    async def event_stream():
         for i in range(1, 4):
-            yield f"data: Notification #{i}\\n\\n"
+            # SSE format requires "data: ..." followed by two newlines
+            yield f"data: Alert #{i}\\n\\n"
             await asyncio.sleep(1)
 
-    return StreamingResponse(event_generator(), media_type="text/event-stream")`
+    return StreamingResponse(event_stream(), media_type="text/event-stream")`,
+        method: "WS",
+        url: "ws://127.0.0.1:8000/ws/chat/general?token=valid-demo-token",
+        statusCode: "101 Switching Protocols",
+        output: `[general] Hello everyone!`
       }
     ],
+    flowSummary: "Browser opens ws://.../ws/chat/general -> chat_room verifies token -> await ws.accept() upgrades connection -> waits for messages -> broadcasts every incoming message to all sockets in that room -> cleans up on WebSocketDisconnect.",
     lineByLine: [
-      { code: "await ws.accept()", explanation: "Completes the WebSocket HTTP 101 handshake so messages can flow." },
-      { code: "code=status.WS_1008_POLICY_VIOLATION", explanation: "Standard WebSocket close code when auth token is missing or invalid." },
-      { code: "except WebSocketDisconnect:", explanation: "Triggered cleanly when a browser tab closes or network drops so stale sockets are removed." },
-      { code: "yield f'data: ...\\n\\n'", explanation: "SSE wire format requires 'data: ' prefix and double newline '\\n\\n' per event." }
+      { code: "await ws.accept()", explanation: "Completes the WebSocket handshake so live messages can start flowing." },
+      { code: "status.WS_1008_POLICY_VIOLATION", explanation: "Closes the socket cleanly if the auth token is missing or invalid." },
+      { code: "except WebSocketDisconnect:", explanation: "Runs automatically when a user closes the tab so dead connections are removed." },
+      { code: "yield f'data: Alert #{i}\\n\\n'", explanation: "Standard SSE message format that browsers read automatically with EventSource." }
     ],
+    realWorldUseCase: "Live team chat, real-time stock/crypto dashboards, multiplayer collaboration, and streaming AI chatbot replies with SSE.",
     commonMistakes: [
-      "Assuming in-memory <code>ConnectionManager</code> works across 4 Gunicorn/Uvicorn workers—Worker 1 cannot see sockets connected to Worker 2 without Redis Pub/Sub.",
-      "Forgetting to remove dead sockets on exception inside <code>broadcast()</code>, causing memory leaks."
+      "Thinking an in-memory Python list works across 4 server workers—Worker 1 cannot talk to Worker 2's sockets without Redis Pub/Sub!",
+      "Forgetting to wrap <code>ws.send_text()</code> in <code>try/except</code>, causing one closed tab to crash broadcasts for everyone else."
     ],
     bestPractices: [
-      "Use <strong>SSE</strong> whenever you only need server-to-client streaming (e.g., AI chat output, progress bars)—it works seamlessly through standard HTTP proxies and auto-reconnects in browsers.",
-      "Use <strong>Redis Pub/Sub</strong> as the broadcast bus when deploying multiple WebSocket replicas."
+      "Use <strong>SSE</strong> when only the server sends updates (like AI token streaming)—it is simpler and works smoothly over standard HTTP.",
+      "Use <strong>Redis Pub/Sub</strong> whenever running multiple FastAPI workers with WebSockets."
+    ],
+    quickRevision: [
+      "WebSockets provide two-way live communication after an HTTP 101 upgrade.",
+      "Use a <code>ConnectionManager</code> to track active users and broadcast messages.",
+      "Always handle <code>WebSocketDisconnect</code> to avoid memory leaks.",
+      "Use <strong>Redis Pub/Sub</strong> to share WebSocket messages across multiple server workers."
     ],
     relatedConcepts: [
-      { id: "module-25-microservices", label: "Module 25: Redis Pub/Sub & Event Systems" },
-      { id: "module-26-ml", label: "Module 26: Streaming AI/ML Predictions" }
+      { id: "module-25-microservices", label: "Module 25: Redis Pub/Sub & Events" },
+      { id: "module-26-ml", label: "Module 26: AI Serving & Streaming" }
     ],
     interviewQuestions: [
       {
-        q: "How do you scale FastAPI WebSockets horizontally across multiple server instances?",
-        a: "Maintain local socket lists on each instance and connect all instances to a central Redis Pub/Sub channel. When an instance receives a message, it publishes to Redis, and every instance forwards that Redis message to its locally connected WebSockets.",
-        followUp: "When is SSE better than WebSockets? (When communication is strictly server-to-client, such as LLM token streaming or live dashboards.)"
+        q: "How do you scale FastAPI WebSockets when running multiple server workers or containers?",
+        a: "Keep local sockets on each worker, and connect all workers to a central Redis Pub/Sub channel. When Worker A gets a message, it publishes to Redis, and every worker forwards that Redis message to its local sockets.",
+        followUp: "When is SSE better than WebSockets? (When you only need server-to-client streaming, like AI chat responses or notification feeds.)"
       }
     ],
     exercises: [
       {
         id: "ex-m16-1",
         difficulty: "Medium",
-        title: "JSON Echo & Broadcast Room",
-        prompt: "Update chat_endpoint to accept receive_json() payloads with {'sender': ..., 'body': ...} and broadcast formatted JSON to all clients in that room.",
-        hint: "Use await websocket.receive_json() and await ws.send_json(payload)."
+        title: "JSON Chat Room",
+        prompt: "Update chat_room to receive JSON ({'user': ..., 'text': ...}) using receive_json() and broadcast JSON to everyone in the room.",
+        hint: "Use data = await websocket.receive_json() and await ws.send_json(data)."
       }
     ]
   },
@@ -291,65 +333,60 @@ async def sse_stream():
     title: "API Documentation and OpenAPI (Swagger UI & ReDoc)",
     phase: "Intermediate",
     readTime: "16 min",
-    summary: "Customize FastAPI's automatic OpenAPI 3.1 schema, Swagger UI, ReDoc, tag metadata, rich request/response examples, documented error responses, hiding internal routes, and generating typed frontend SDKs.",
+    summary: "Learn how FastAPI builds interactive Swagger UI (/docs) and ReDoc (/redoc) pages from your code, how to add examples and error docs, and how to hide internal endpoints.",
     checklist: [
-      "Configure FastAPI title, summary, description, contact, license, and openapi_tags",
-      "Add rich Field(examples=...) and ConfigDict(json_schema_extra=...) examples",
-      "Document non-200 error responses using the responses={404: ...} parameter",
-      "Hide internal routes (include_in_schema=False) or disable docs in locked-down prod"
+      "Understand what OpenAPI, Swagger UI (/docs), and ReDoc (/redoc) are",
+      "Add app title, description, version, and tag descriptions",
+      "Show realistic sample JSON in Swagger UI using json_schema_extra",
+      "Document error codes (404, 409) and hide private routes with include_in_schema=False"
     ],
-    intro: "Great APIs are self-documenting. FastAPI builds an OpenAPI 3.1 JSON specification directly from your code, powering interactive Swagger UI (/docs) and ReDoc (/redoc) with zero stale YAML files.",
     whatIsIt: `
-      <p><strong>OpenAPI</strong> is the industry-standard JSON/YAML specification describing REST endpoints, parameters, schemas, and security schemes. FastAPI auto-generates <code>/openapi.json</code> and renders Swagger UI &amp; ReDoc from it.</p>
+      <p><strong>OpenAPI</strong> is a universal blueprint format (a JSON file at <code>/openapi.json</code>) that lists every URL, input field, and output field in your API.</p>
+      <p>FastAPI creates this blueprint automatically from your Python type hints and shows it on two built-in web pages: <strong>Swagger UI</strong> (<code>/docs</code>, where you can click "Try it out") and <strong>ReDoc</strong> (<code>/redoc</code>, a clean reading guide).</p>
     `,
     whyUseIt: `
       <ul>
-        <li><strong>Always In Sync:</strong> Documentation never drifts out of date because it is compiled straight from your live Python types.</li>
-        <li><strong>Client SDK Generation:</strong> Tools like <code>openapi-typescript</code> generate exact frontend TypeScript types directly from <code>/openapi.json</code>.</li>
+        <li><strong>Never Outdated:</strong> Because docs come straight from your live Python code, adding a new field updates <code>/docs</code> right away.</li>
+        <li><strong>Easy Frontend Teamwork:</strong> Frontend developers can read <code>/docs</code> or even auto-generate TypeScript client code directly from <code>/openapi.json</code>.</li>
       </ul>
     `,
-    howItWorks: `
-      <p>FastAPI inspects every route decorator, Pydantic schema, <code>Depends()</code> security scheme, and <code>responses={}</code> dictionary, merges them into an OpenAPI JSON graph (customizable via <code>app.openapi</code>), and serves Swagger UI at <code>/docs</code>.</p>
-    `,
-    realWorldUseCase: "Platform teams expose interactive Swagger docs to partner developers on staging, export <code>/openapi.json</code> in CI to regenerate React TypeScript clients, and set <code>docs_url=None</code> on private internal microservices in production.",
     easyExplanation: `
       <div class="fastapi-callout-analogy">
-        <strong>Interactive Menu Analogy:</strong> Instead of printing a paper menu that gets outdated every week, FastAPI reads your live kitchen recipes and automatically prints an interactive menu where diners can even test-order dishes right at the table (Swagger "Try it out")!
+        <strong>Smart Restaurant Menu Example:</strong><br>
+        Instead of printing paper menus that become wrong every time a recipe changes, FastAPI reads your kitchen recipes directly and builds an interactive tablet menu (<code>/docs</code>) where guests can even place test orders!
       </div>
     `,
-    subtopicsHtml: `
-      <h3>Organizing Large API Documentation</h3>
-      <ul>
-        <li>Use <code>openapi_tags</code> on <code>FastAPI(...)</code> to add descriptions and ordering to router tag groups.</li>
-        <li>Use docstrings inside route functions—FastAPI renders Markdown from your docstring directly inside Swagger UI!</li>
-        <li>Set <code>include_in_schema=False</code> on internal Kubernetes <code>/metrics</code> or secret webhook endpoints.</li>
-      </ul>
+    howItWorks: `
+      <p>When FastAPI starts, it scans every route decorator, Pydantic schema, docstring, and <code>Depends()</code> security rule. It builds one OpenAPI JSON schema, serves Swagger UI at <code>/docs</code>, and serves ReDoc at <code>/redoc</code>. You can enrich this page using descriptions, examples, <code>responses={404: ...}</code>, or hide sensitive routes with <code>include_in_schema=False</code>.</p>
     `,
+    intro: "Let's customize FastAPI's title, tag descriptions, sample request JSON, 404 error documentation, and hide an internal debug route.",
     codeExamples: [
       {
-        label: "docs_config.py — Rich OpenAPI Metadata, Examples & Error Docs",
+        goal: "Add tag descriptions, sample request JSON, 404 docs, and hide an internal route.",
+        label: "docs_config.py",
         lang: "python",
         code: `from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
-tags_metadata = [
-    {"name": "Students", "description": "Manage student enrollments and profiles."},
+tags_info = [
+    {"name": "Students", "description": "Create, update, and search student records."},
 ]
 
 app = FastAPI(
     title="ML Forge Student API",
-    summary="Production backend for student records",
-    version="2.0.0",
-    openapi_tags=tags_metadata,
-    # Set docs_url=None, redoc_url=None in high-security production if desired
+    summary="Simple API to manage students",
+    version="1.0.0",
+    openapi_tags=tags_info,
+    # Tip: In private production apps, you can turn off docs with docs_url=None
 )
 
 
-class ErrorMessage(BaseModel):
+class ErrorResponse(BaseModel):
     detail: str
 
 
 class StudentInput(BaseModel):
+    # Shows realistic sample JSON in Swagger UI
     model_config = ConfigDict(
         json_schema_extra={"examples": [{"name": "Aisha Patel", "gpa": 3.85}]}
     )
@@ -360,56 +397,66 @@ class StudentInput(BaseModel):
 @app.post(
     "/students/{student_id}",
     tags=["Students"],
-    summary="Update student record",
+    summary="Update a student",
     responses={
-        404: {"model": ErrorMessage, "description": "Student ID does not exist"},
-        409: {"description": "Duplicate email conflict"},
+        404: {"model": ErrorResponse, "description": "Student not found"},
     },
 )
 async def update_student(student_id: int, body: StudentInput):
-    """Update a student using **Markdown** directly in OpenAPI docs."""
+    """Update a student's name and GPA (supports **Markdown** in docs!)."""
     if student_id == 0:
         raise HTTPException(status_code=404, detail="Student not found")
     return {"id": student_id, **body.model_dump()}
 
 
-@app.get("/internal/debug", include_in_schema=False)
-async def hidden_endpoint():
-    return {"internal": True}`
+@app.get("/internal/metrics", include_in_schema=False)
+async def secret_metrics():
+    return {"uptime": "99.9%"}`,
+        method: "GET",
+        url: "http://127.0.0.1:8000/docs",
+        statusCode: "200 OK (Interactive Swagger UI Page)",
+        output: `Swagger UI displays 'Students' group, sample JSON {"name": "Aisha Patel", "gpa": 3.85}, 404 schema, and hides /internal/metrics.`
       }
     ],
+    flowSummary: "FastAPI reads StudentInput's json_schema_extra, the function docstring, and responses={404: ...} -> puts them into /openapi.json -> Swagger UI displays them nicely at /docs.",
     lineByLine: [
-      { code: "openapi_tags=tags_metadata", explanation: "Adds rich descriptions and links to each Swagger UI tag section." },
-      { code: "json_schema_extra={'examples': [...]}", explanation: "Populates realistic pre-filled payloads in Swagger UI's 'Try it out' editor." },
-      { code: "responses={404: {'model': ErrorMessage}}", explanation: "Documents possible error status codes and their JSON schemas in OpenAPI." },
-      { code: "include_in_schema=False", explanation: "Hides the route from /docs, /redoc, and /openapi.json while keeping it callable." }
+      { code: "openapi_tags=tags_info", explanation: "Adds helpful group titles and descriptions in Swagger UI." },
+      { code: "json_schema_extra={'examples': [...]}", explanation: "Pre-fills realistic example values in Swagger's 'Try it out' box." },
+      { code: "responses={404: {'model': ErrorResponse}}", explanation: "Shows callers what error JSON looks like if a student isn't found." },
+      { code: "include_in_schema=False", explanation: "Hides internal routes from /docs while keeping the URL working." }
     ],
+    realWorldUseCase: "Public partner APIs use rich OpenAPI examples so external developers integrate in minutes, while private admin APIs turn off public docs using <code>docs_url=None</code>.",
     commonMistakes: [
-      "Leaving public <code>/docs</code> and <code>/openapi.json</code> wide open on sensitive internal admin APIs without network/auth controls.",
-      "Putting secrets inside schema <code>examples</code>—examples are publicly readable in <code>/openapi.json</code>!"
+      "Putting real passwords or real customer emails inside schema <code>examples</code>—remember <code>/openapi.json</code> is public!",
+      "Leaving public Swagger docs enabled on private internal admin APIs without checking your company's security policy."
     ],
     bestPractices: [
-      "Add <code>responses={404: ..., 409: ...}</code> on key endpoints so frontend teams handle every status code cleanly.",
-      "Disable docs dynamically via settings when <code>ENVIRONMENT == 'production'</code> if API schema shouldn't be public."
+      "Write clear 1-line <code>summary</code> text and short Markdown docstrings on key routes.",
+      "Disable <code>docs_url</code> and <code>redoc_url</code> in production if your API is private."
+    ],
+    quickRevision: [
+      "FastAPI builds <code>/openapi.json</code>, Swagger UI (<code>/docs</code>), and ReDoc (<code>/redoc</code>) automatically.",
+      "Use <code>json_schema_extra</code> for sample payloads and <code>responses={}</code> to document errors.",
+      "Use <code>include_in_schema=False</code> to hide individual internal routes."
     ],
     relatedConcepts: [
-      { id: "module-3-routing", label: "Module 3: Routing & Tags" },
-      { id: "module-21-advanced", label: "Module 21: Custom OpenAPI Generation" }
+      { id: "module-3-routing", label: "Module 3: Route Tags & Descriptions" },
+      { id: "module-21-advanced", label: "Module 21: Customizing OpenAPI" }
     ],
     interviewQuestions: [
       {
-        q: "How do you hide an endpoint from Swagger UI or disable Swagger UI completely in production?",
-        a: "Pass include_in_schema=False to a route decorator to hide a single endpoint, or pass docs_url=None, redoc_url=None, openapi_url=None to FastAPI() based on environment settings.",
-        followUp: "How can frontend teams use /openapi.json? (They can auto-generate TypeScript interfaces and fetch clients with tools like openapi-typescript or Orval.)"
+        q: "How can you hide a single endpoint or turn off Swagger docs completely?",
+        a: "Pass include_in_schema=False on a route decorator to hide one route. Pass docs_url=None, redoc_url=None, openapi_url=None to FastAPI() to turn off docs completely.",
+        followUp: "Where does FastAPI serve the raw OpenAPI schema? (At /openapi.json by default.)"
       }
     ],
     exercises: [
       {
         id: "ex-m17-1",
         difficulty: "Easy",
-        title: "Document Custom Error Responses",
-        prompt: "Add OpenAPI summary, Markdown docstring, schema example, and 404/403 response documentation to a GET /invoices/{invoice_id} endpoint.",
-        hint: "Define ErrorResponse(BaseModel) and pass responses={403: {'model': ErrorResponse}, 404: {'model': ErrorResponse}}."
+        title: "Add Examples & 404 Docs",
+        prompt: "Add a realistic JSON example to a BookCreate schema and document a 404 response on GET /books/{book_id}.",
+        hint: "Use model_config = ConfigDict(json_schema_extra={'examples': [...]}) and responses={404: ...}."
       }
     ]
   },
@@ -423,42 +470,54 @@ async def hidden_endpoint():
     title: "Testing FastAPI Applications (Pytest, TestClient & AsyncClient)",
     phase: "Intermediate",
     readTime: "26 min",
-    summary: "Write reliable automated tests using pytest, TestClient, httpx.AsyncClient, isolated test databases, fixtures, dependency_overrides, external API mocking, and build a complete test suite for the Student Management API.",
+    summary: "Learn how to write fast automated tests using pytest, TestClient, and httpx.AsyncClient—including isolated test databases, dependency_overrides, mocking external APIs, and a full test suite for the Student Management API.",
     checklist: [
-      "Write endpoint tests for GET, POST, PATCH, DELETE, and 422 validation errors",
-      "Isolate tests using SQLite in-memory / test PostgreSQL + app.dependency_overrides",
-      "Test authenticated and role-protected endpoints cleanly",
-      "Run async tests with pytest-asyncio + httpx.AsyncClient and mock external HTTPX calls"
+      "Know the difference between Unit Tests and Integration Tests",
+      "Test GET, POST, PATCH, DELETE, and 422 validation errors with TestClient",
+      "Swap real databases and login dependencies using app.dependency_overrides",
+      "Run async tests with httpx.AsyncClient and mock external HTTP calls"
     ],
-    intro: "Manually clicking buttons in Swagger UI does not scale. Automated pytest suites verify every endpoint, auth guard, validation rule, and database query in milliseconds—catching regressions before code ever reaches production.",
     whatIsIt: `
-      <p>FastAPI testing combines <strong>pytest</strong> with Starlette's synchronous <code>TestClient</code> (built on HTTPX) or <code>httpx.AsyncClient(transport=ASGITransport(app=app))</code> for async tests.</p>
+      <p><strong>API Testing</strong> means writing small Python test functions (using <strong>pytest</strong>) that automatically call your FastAPI routes and check that they return the exact right status code and JSON.</p>
     `,
     whyUseIt: `
       <ul>
-        <li><strong>Confidence to Refactor:</strong> Change database queries or Pydantic schemas knowing your test suite immediately flags broken contracts.</li>
-        <li><strong>Zero Network Overhead:</strong> <code>TestClient</code> calls your ASGI app directly in Python memory—no running Uvicorn server required!</li>
+        <li><strong>Catch Bugs Early:</strong> Manually clicking buttons in <code>/docs</code> after every small edit takes forever and misses hidden bugs. Pytest checks 50 endpoints in under 1 second!</li>
+        <li><strong>Safe Refactoring:</strong> You can clean up database code confidently because tests warn you immediately if anything breaks.</li>
+        <li><strong>No Live Server Needed:</strong> <code>TestClient</code> calls your FastAPI app directly inside Python memory—you don't even have to start Uvicorn!</li>
       </ul>
     `,
-    howItWorks: `
-      <p>Pytest fixtures spin up a clean, isolated test database (or rollback transaction per test), override <code>app.dependency_overrides[get_db]</code>, yield a <code>TestClient(app)</code>, execute HTTP assertions, and clear overrides afterward.</p>
-    `,
-    realWorldUseCase: "Every GitHub Actions CI pipeline runs <code>pytest --cov=app</code> on every Pull Request, blocking merges if coverage drops or any Student/Auth integration test fails.",
     easyExplanation: `
       <div class="fastapi-callout-analogy">
-        <strong>Flight Simulator Analogy:</strong> You wouldn't test a new airplane wing by putting 200 passengers on board first! <code>TestClient</code> + <code>dependency_overrides</code> is a flight simulator where you swap out the real database/payment gateway for a safe sandbox and test every emergency scenario automatically.
+        <strong>Car Crash-Test Lab Example:</strong><br>
+        Before putting real families into a new car (<strong>Production</strong>), engineers test it inside a safe crash-test lab using dummies (<strong>Fake Test Database &amp; <code>dependency_overrides</code></strong>). If an airbag fails, they catch it in the lab, never on the highway!
       </div>
     `,
-    subtopicsHtml: `
-      <h3>Unit vs Integration Tests &amp; Test Coverage</h3>
-      <ul>
-        <li><strong>Unit Tests:</strong> Test pure helpers (password hashing, token decoding, pricing math) directly with zero HTTP/DB setup.</li>
-        <li><strong>Integration Tests:</strong> Test full HTTP requests through FastAPI routers -> Pydantic -> Dependencies -> Test Database.</li>
-        <li><strong>Coverage:</strong> Run <code>pytest --cov=app --cov-report=term-missing</code> to spot untested error branches.</li>
-      </ul>
+    howItWorks: `
+      <p>How a FastAPI test works step by step:</p>
+      <ol>
+        <li>A pytest <strong>fixture</strong> creates a clean temporary test database (like in-memory SQLite) before the test runs.</li>
+        <li>It uses <code>app.dependency_overrides[get_db] = override_get_db</code> so FastAPI talks to the temporary test database instead of your real database.</li>
+        <li>It opens <code>with TestClient(app) as client:</code> and sends <code>client.post(...)</code>, <code>client.get(...)</code>, <code>client.patch(...)</code>, and <code>client.delete(...)</code>.</li>
+        <li>After the test finishes, it clears overrides and wipes the test database so the next test starts fresh!</li>
+      </ol>
     `,
+    subtopicsHtml: `
+      <h3>Unit Tests vs Integration Tests</h3>
+      <div class="fastapi-table-wrap">
+        <table class="fastapi-table">
+          <thead><tr><th>Type</th><th>What It Tests</th><th>Example</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Unit Test</strong></td><td>One small helper function by itself</td><td>Testing <code>hash_password()</code> or a discount math helper</td></tr>
+            <tr><td><strong>Integration Test</strong></td><td>A full HTTP request through Router + Pydantic + Test DB</td><td>Calling <code>POST /students/</code> via <code>TestClient</code> and checking 201 + DB row</td></tr>
+          </tbody>
+        </table>
+      </div>
+    `,
+    intro: "Let's write a complete pytest test suite for our Module 8 Student Management API, plus an async test with httpx.AsyncClient.",
     codeExamples: [
       {
+        goal: "Test Create, Search/Pagination, PATCH, DELETE, 422 validation errors, and async routes safely.",
         label: "tests/test_students.py — Complete Student API Test Suite",
         lang: "python",
         code: `import pytest
@@ -467,14 +526,13 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
-# In-memory SQLite test DB shared across threads for TestClient
-SQLALCHEMY_TEST_URL = "sqlite://"
+# Create a temporary in-memory SQLite database just for tests
 engine = create_engine(
-    SQLALCHEMY_TEST_URL,
+    "sqlite://",
     connect_args={"check_same_thread": False},
     poolclass=StaticPool,
 )
-TestingSessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
+TestSessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 
 
 @pytest.fixture(name="client")
@@ -482,94 +540,105 @@ def client_fixture():
     Base.metadata.create_all(bind=engine)
 
     def override_get_db():
-        db = TestingSessionLocal()
+        db = TestSessionLocal()
         try:
             yield db
         finally:
             db.close()
 
+    # Swap real DB for our test DB
     app.dependency_overrides[get_db] = override_get_db
+
+    # "with" ensures FastAPI lifespan startup/shutdown runs properly
     with TestClient(app) as c:
         yield c
+
     app.dependency_overrides.clear()
     Base.metadata.drop_all(bind=engine)
 
 
-def test_create_and_get_student(client: TestClient):
-    res = client.post(
+def test_student_crud_flow(client: TestClient):
+    # 1. Create (POST)
+    create_res = client.post(
         "/students/",
         json={"full_name": "Sara Khan", "email": "sara@uni.edu", "major": "CS", "gpa": 3.9},
     )
-    assert res.status_code == 201
-    created = res.json()
-    assert created["email"] == "sara@uni.edu"
+    assert create_res.status_code == 201
+    sid = create_res.json()["id"]
 
-    # Test pagination & search
+    # 2. Search & Pagination (GET)
     list_res = client.get("/students/?q=sara&page=1&size=5")
     assert list_res.status_code == 200
     assert list_res.json()["total"] == 1
 
-    # Test PATCH partial update
-    patch_res = client.patch(f"/students/{created['id']}", json={"gpa": 3.95})
+    # 3. Partial Update (PATCH)
+    patch_res = client.patch(f"/students/{sid}", json={"gpa": 3.95})
     assert patch_res.status_code == 200
     assert patch_res.json()["gpa"] == 3.95
 
-    # Test DELETE
-    del_res = client.delete(f"/students/{created['id']}")
+    # 4. Delete (DELETE)
+    del_res = client.delete(f"/students/{sid}")
     assert del_res.status_code == 204
 
 
 def test_invalid_student_returns_422(client: TestClient):
-    res = client.post("/students/", json={"full_name": "A", "email": "not-an-email", "gpa": 9.9})
+    res = client.post("/students/", json={"full_name": "A", "email": "bad-email", "gpa": 9.9})
     assert res.status_code == 422
 
 
-# Async test + mocking example using httpx.AsyncClient
+# Async endpoint test using httpx.AsyncClient
 @pytest.mark.anyio
 async def test_async_health():
     from httpx import ASGITransport, AsyncClient
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
-        resp = await ac.get("/health")
-        assert resp.status_code == 200`,
+        res = await ac.get("/health")
+        assert res.status_code == 200`,
         input: "pytest -v --cov=app",
-        output: `tests/test_students.py::test_create_and_get_student PASSED [ 33%]
-tests/test_students.py::test_invalid_student_returns_422 PASSED [ 66%]
-tests/test_students.py::test_async_health PASSED [100%]
-========================= 3 passed in 0.24s =========================`
+        output: `tests/test_students.py::test_student_crud_flow PASSED
+tests/test_students.py::test_invalid_student_returns_422 PASSED
+tests/test_students.py::test_async_health PASSED`,
+        outputLang: "bash"
       }
     ],
+    flowSummary: "Pytest runs client_fixture -> builds fresh SQLite tables -> overrides get_db -> TestClient sends POST/GET/PATCH/DELETE in memory -> assertions check status & JSON -> drops tables & clears overrides.",
     lineByLine: [
-      { code: "poolclass=StaticPool", explanation: "Ensures SQLite ':memory:' persists the exact same database across multiple connections in one test." },
-      { code: "app.dependency_overrides[get_db] = override_get_db", explanation: "Replaces the real Postgres/production DB dependency with our isolated test session." },
-      { code: "with TestClient(app) as c:", explanation: "Context manager ensures FastAPI lifespan startup/shutdown events actually execute during tests." },
-      { code: "app.dependency_overrides.clear()", explanation: "Always clear overrides after each test so tests never leak state into each other." },
-      { code: "ASGITransport(app=app)", explanation: "Modern HTTPX >= 0.27 way to mount a FastAPI app directly inside httpx.AsyncClient." }
+      { code: "poolclass=StaticPool", explanation: "Keeps the in-memory SQLite database alive across multiple requests during one test." },
+      { code: "app.dependency_overrides[get_db] = override_get_db", explanation: "Replaces the real database dependency with our safe test database." },
+      { code: "with TestClient(app) as c:", explanation: "Using 'with' runs FastAPI startup/shutdown hooks just like a real server." },
+      { code: "app.dependency_overrides.clear()", explanation: "Cleans up overrides after each test so tests never interfere with each other." }
     ],
+    realWorldUseCase: "Every serious company runs <code>pytest</code> automatically on GitHub Actions whenever a developer opens a Pull Request—blocking broken code from going live.",
     commonMistakes: [
-      "Calling <code>TestClient(app)</code> without a <code>with TestClient(app) as c:</code> block when your app relies on <code>lifespan</code> startup events (like loading ML models).",
-      "Forgetting <code>app.dependency_overrides.clear()</code> in fixture teardown, causing later tests to fail mysteriously."
+      "Testing against your real development or production database! Always isolate tests with a temporary DB.",
+      "Forgetting <code>with TestClient(app) as c:</code> when your app loads models or DB pools inside <code>lifespan</code>."
     ],
     bestPractices: [
-      "Use <code>respx</code> or <code>unittest.mock.AsyncMock</code> to mock external HTTPX calls so tests stay fast and offline.",
-      "Test both happy paths (200/201/204) AND failure paths (401/403/404/409/422)."
+      "Test both success cases (200/201/204) AND failure cases (401, 403, 404, 409, 422).",
+      "Mock external paid APIs (like Stripe or OpenAI) using <code>respx</code> or <code>AsyncMock</code> so tests run fast offline."
+    ],
+    quickRevision: [
+      "Use <code>pytest</code> + <code>TestClient</code> (or <code>httpx.AsyncClient</code> for async tests).",
+      "Use <code>app.dependency_overrides</code> to swap databases and fake logged-in users.",
+      "Always clear <code>dependency_overrides</code> after each test.",
+      "Check test coverage with <code>pytest --cov=app</code>."
     ],
     relatedConcepts: [
-      { id: "module-8-crud", label: "Module 8: Student Management API" },
-      { id: "module-6-di", label: "Module 6: Dependency Overrides" }
+      { id: "module-6-di", label: "Module 6: Dependency Overrides" },
+      { id: "module-23-deployment", label: "Module 23: Running Pytest in GitHub Actions" }
     ],
     interviewQuestions: [
       {
-        q: "How do you test protected FastAPI endpoints without hitting a real authentication server or production database?",
-        a: "Use app.dependency_overrides to swap get_db with an isolated test DB fixture and swap get_current_user with a fake test user (or issue test JWTs via the test login endpoint).",
-        followUp: "Why use with TestClient(app) as client: instead of client = TestClient(app)? (The context manager triggers FastAPI's lifespan startup and shutdown hooks.)"
+        q: "How do you test a route that requires JWT authentication without logging in every time?",
+        a: "Override the get_current_user dependency in your test using app.dependency_overrides[get_current_user] = lambda: {'email': 'test@app.com', 'role': 'admin'}, run TestClient assertions, and clear overrides afterward.",
+        followUp: "Why use 'with TestClient(app) as client:'? (Because the context manager triggers FastAPI's lifespan startup and shutdown code.)"
       }
     ],
     exercises: [
       {
         id: "ex-m18-1",
         difficulty: "Medium",
-        title: "Test Protected & Admin Routes",
-        prompt: "Write two pytest functions: one confirming an unauthenticated GET /admin/stats returns 401, and one overriding get_current_user to role='user' confirming 403 Forbidden.",
+        title: "Test Unauthorized & Forbidden Routes",
+        prompt: "Write two pytest functions: one confirming GET /admin-only without a token returns 401, and one overriding get_current_user with role='user' confirming it returns 403.",
         hint: "Use app.dependency_overrides[get_current_user] = lambda: {'email': 'u@test.com', 'role': 'user'}."
       }
     ]
@@ -584,117 +653,146 @@ tests/test_students.py::test_async_health PASSED [100%]
     title: "Security Best Practices & OWASP API Top 10",
     phase: "Advanced",
     readTime: "24 min",
-    summary: "Harden production FastAPI apps against OWASP API Security Top 10: BOLA/IDOR, SQL injection, XSS/CSRF, CORS misconfiguration, rate limiting & brute-force defense, secret management, request size limits, and dependency auditing.",
+    summary: "Learn how hackers attack APIs and how to defend your FastAPI backend: stopping IDOR/BOLA, SQL injection, brute-force logins, leaked secrets, and unsafe file uploads.",
     checklist: [
-      "Prevent BOLA/IDOR (Object-Level Authorization) on every resource endpoint",
-      "Eliminate SQL injection via SQLAlchemy bind parameters (never f-strings)",
-      "Add rate limiting (slowapi / Redis sliding window) and security headers",
-      "Enforce body size limits, safe file uploads, secret rotation, and pip-audit"
+      "Always check object ownership (stop BOLA/IDOR attacks)",
+      "Never build SQL queries with Python f-strings",
+      "Add rate limiting to protect login and public endpoints",
+      "Keep secret keys in .env, use HTTPS, and scan packages with pip-audit"
     ],
-    intro: "Security is not a single library you install at the end—it is a set of habits built into every schema, SQL query, header, and deployment step. Here is how to protect FastAPI apps against real-world attacks.",
     whatIsIt: `
-      <p><strong>API Security Hardening</strong> protects your backend against the <strong>OWASP API Security Top 10</strong>—especially Broken Object Level Authorization (BOLA), Broken Authentication, Injection, Unrestricted Resource Consumption, and Security Misconfiguration.</p>
+      <p><strong>API Security</strong> means closing common doors hackers use to steal data, guess passwords, or crash your server—guided by the industry-standard <strong>OWASP API Security Top 10</strong> list.</p>
     `,
     whyUseIt: `
       <ul>
-        <li><strong>BOLA (#1 API Vulnerability):</strong> Even with valid JWT login, if User A can request <code>GET /orders/99</code> belonging to User B without an ownership check, your API is breached.</li>
-        <li><strong>Brute-Force &amp; DoS Defense:</strong> Rate limiting and request-size caps stop credential stuffing and memory-exhaustion payloads.</li>
+        <li><strong>Login Alone Is Not Enough:</strong> Even if User A is logged in, if they change <code>/orders/10</code> to <code>/orders/11</code> in the URL and see User B's order, your API has a major security hole (called <strong>BOLA</strong> or <strong>IDOR</strong>—the #1 API vulnerability!).</li>
+        <li><strong>Stop Password Guessing:</strong> Without rate limiting, bots can try 10,000 passwords per second on <code>/auth/login</code>.</li>
       </ul>
     `,
-    howItWorks: `
-      <p>Defense-in-depth combines strict Pydantic schemas (<code>extra="forbid"</code>), parameterized SQLAlchemy queries, ownership checks (<code>where(Order.owner_id == user.id)</code>), Redis-backed rate limiters, HTTPS TLS termination, and automated dependency vulnerability scanning (<code>pip-audit</code>).</p>
-    `,
-    realWorldUseCase: "A healthcare API mitigates BOLA by scoping every database query with <code>tenant_id == current_user.tenant_id</code>, enforces 5 login attempts/minute via Redis rate limiting, and runs <code>pip-audit</code> + Trivy in GitHub Actions.",
     easyExplanation: `
       <div class="fastapi-callout-analogy">
-        <strong>Hotel Keycard Analogy:</strong> Checking that a guest has a valid hotel keycard (<strong>Authentication</strong>) is not enough—the lock on Room 305 must also check that the keycard belongs to <em>Room 305</em> and not Room 102 (<strong>BOLA / Ownership Authorization</strong>)!
+        <strong>Hotel Room Keycard Example:</strong><br>
+        Showing your ID at the front desk proves you are a hotel guest (<strong>Authentication</strong>).<br>
+        Checking that your keycard opens <em>only Room 302</em> and NOT Room 305 is <strong>Object Ownership Security (preventing BOLA)</strong>!<br>
+        And locking the keypad for 1 minute after 5 wrong PIN tries is <strong>Rate Limiting (preventing brute-force attacks)</strong>!
       </div>
     `,
+    howItWorks: `
+      <p>Good FastAPI security uses multiple safety layers:</p>
+      <ol>
+        <li><strong>Strict Input Rules:</strong> Pydantic schemas with <code>extra="forbid"</code> and length/number limits block weird payloads.</li>
+        <li><strong>Ownership Filters in SQL:</strong> Always filter private records by <code>where(Order.id == order_id, Order.owner_id == current_user.id)</code>.</li>
+        <li><strong>Safe SQL Queries:</strong> Always use SQLAlchemy ORM methods (<code>select(User).where(...)</code>)—never put user variables inside f-strings!</li>
+        <li><strong>Rate Limiting:</strong> Count requests per IP/user in Redis (using libraries like <code>slowapi</code> or Nginx) and return <code>429 Too Many Requests</code> if someone spams.</li>
+      </ol>
+    `,
     subtopicsHtml: `
-      <h3>OWASP API Security Checklist for FastAPI</h3>
+      <h3>Common API Attacks &amp; FastAPI Fixes</h3>
       <div class="fastapi-table-wrap">
         <table class="fastapi-table">
-          <thead><tr><th>Threat</th><th>Vulnerable Pattern</th><th>Secure FastAPI Fix</th></tr></thead>
+          <thead><tr><th>Attack Name</th><th>Mistake</th><th>Simple Fix</th></tr></thead>
           <tbody>
-            <tr><td><strong>BOLA / IDOR</strong></td><td><code>db.get(Order, order_id)</code></td><td>Filter by <code>Order.id == order_id, Order.user_id == user.id</code></td></tr>
-            <tr><td><strong>SQL Injection</strong></td><td><code>text(f"SELECT * FROM users WHERE name='{q}'")</code></td><td>Use ORM <code>select(User).where(User.name == q)</code> or bound <code>:q</code></td></tr>
-            <tr><td><strong>Brute Force</strong></td><td>Unlimited <code>POST /auth/login</code></td><td>Redis rate limiter (e.g. <code>slowapi</code> / Nginx <code>limit_req</code>)</td></tr>
-            <tr><td><strong>Mass Assignment</strong></td><td>Passing raw dict into <code>User(**data)</code></td><td>Dedicated Pydantic schema + <code>extra="forbid"</code></td></tr>
-            <tr><td><strong>XSS / CSRF</strong></td><td>Wildcard CORS + unescaped HTML + cookies without SameSite</td><td>Strict CORS origins, <code>HttpOnly; Secure; SameSite=Lax</code>, CSP headers</td></tr>
+            <tr><td><strong>BOLA / IDOR</strong></td><td><code>db.get(Order, order_id)</code> (anyone can read any ID)</td><td>Check <code>Order.owner_id == user.id</code></td></tr>
+            <tr><td><strong>SQL Injection</strong></td><td><code>text(f"... WHERE name='{q}'")</code></td><td>Use <code>select(User).where(User.name == q)</code></td></tr>
+            <tr><td><strong>Brute Force</strong></td><td>Unlimited tries on <code>/login</code></td><td>Redis rate limit (e.g. max 5 tries/min)</td></tr>
+            <tr><td><strong>XSS / CSRF</strong></td><td>Wildcard CORS + unsafe cookies</td><td>Strict CORS origins + <code>HttpOnly; SameSite=Lax</code></td></tr>
+            <tr><td><strong>Leaked Secrets</strong></td><td>Putting <code>SECRET_KEY</code> in Git</td><td>Use <code>.env</code> / Cloud Secrets Manager</td></tr>
           </tbody>
         </table>
       </div>
     `,
+    intro: "Let's see how to protect an order endpoint against BOLA (ownership check) and add a rate-limiter dependency.",
     codeExamples: [
       {
-        label: "security/hardening.py — Ownership Check, Safe SQL & Rate Limiting",
+        goal: "Block spam requests with a rate-limit dependency and stop BOLA by checking owner_id in SQL.",
+        label: "security/hardening.py",
         lang: "python",
         code: `import time
-from typing import Annotated
 from fastapi import Depends, FastAPI, HTTPException, Request
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 app = FastAPI()
 
-# Simple in-memory / Redis-style sliding rate limit dependency
-REQUEST_LOG: dict[str, list[float]] = {}
+# Simple demo counter (use Redis in production with multiple workers!)
+REQUEST_TIMES: dict[str, list[float]] = {}
 
 
-def rate_limit(max_requests: int = 10, window_seconds: int = 60):
-    def _limiter(request: Request):
+def rate_limit(max_calls: int = 10, window_seconds: int = 60):
+    def limiter(request: Request):
         ip = request.client.host if request.client else "unknown"
         now = time.time()
-        timestamps = [t for t in REQUEST_LOG.get(ip, []) if now - t < window_seconds]
-        if len(timestamps) >= max_requests:
-            raise HTTPException(status_code=429, detail="Rate limit exceeded", headers={"Retry-After": str(window_seconds)})
-        timestamps.append(now)
-        REQUEST_LOG[ip] = timestamps
-    return _limiter
+        recent = [t for t in REQUEST_TIMES.get(ip, []) if now - t < window_seconds]
+        if len(recent) >= max_calls:
+            raise HTTPException(
+                status_code=429,
+                detail="Too many requests. Please wait a minute.",
+                headers={"Retry-After": str(window_seconds)},
+            )
+        recent.append(now)
+        REQUEST_TIMES[ip] = recent
+    return limiter
 
 
-# Preventing BOLA (Object-Level Authorization)
 @app.get("/orders/{order_id}", dependencies=[Depends(rate_limit(30, 60))])
-def get_my_order(order_id: int, current_user: dict = Depends(get_current_user), db: Session = Depends(get_db)):
-    # Always scope by BOTH resource id AND current_user.id!
+def get_my_order(
+    order_id: int,
+    current_user: dict = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    # Check BOTH order_id AND owner_id so User A cannot read User B's order!
     order = db.scalar(
         select(Order).where(Order.id == order_id, Order.owner_id == current_user["id"])
     )
     if not order:
         raise HTTPException(status_code=404, detail="Order not found")
-    return order`
+    return order`,
+        method: "GET",
+        url: "http://127.0.0.1:8000/orders/99 (owned by someone else)",
+        statusCode: "404 Not Found",
+        output: `{
+  "detail": "Order not found"
+}`
       }
     ],
+    flowSummary: "Request enters rate_limit -> checks recent timestamps for this IP -> rejects with 429 if over limit -> get_current_user checks JWT -> SQL checks both id and owner_id -> returns 404 if user doesn't own that order.",
     lineByLine: [
-      { code: "where(Order.id == order_id, Order.owner_id == current_user['id'])", explanation: "Enforces object ownership in SQL so users can never read another user's order." },
-      { code: "status_code=429 ... Retry-After", explanation: "Throttles abusive clients; in multi-worker production, store counters in Redis (e.g. slowapi)." }
+      { code: "where(Order.id == order_id, Order.owner_id == current_user['id'])", explanation: "Ensures a logged-in user can ONLY view their own orders." },
+      { code: "status_code=429 ... Retry-After", explanation: "Tells spammy clients to slow down and wait 60 seconds." }
     ],
+    realWorldUseCase: "Banking, healthcare, e-commerce, and multi-tenant SaaS apps all enforce object ownership checks and Redis rate limits on every sensitive route.",
     commonMistakes: [
-      "Using f-strings inside SQLAlchemy <code>text()</code>—even with an ORM, raw string interpolation opens SQL injection.",
-      "Using an in-memory dict for rate limiting in production with 4 workers (each worker has its own dict—use Redis!)."
+      "Using Python f-strings inside SQLAlchemy <code>text()</code>—this allows SQL injection hackers to dump your database!",
+      "Using a plain Python dictionary for rate limiting in production with 4 workers (each worker has separate memory—use Redis)."
     ],
     bestPractices: [
-      "Run <code>pip-audit</code> and Dependabot/Renovate regularly to patch vulnerable dependencies.",
-      "Cap max request body size at Nginx/reverse-proxy (<code>client_max_body_size 10M;</code>) or ASGI middleware."
+      "Run <code>pip-audit</code> regularly to check if any installed Python library has known security flaws.",
+      "Always run live APIs behind HTTPS and limit maximum file/request body sizes in Nginx."
+    ],
+    quickRevision: [
+      "Always check resource ownership (<code>owner_id == current_user.id</code>) to prevent BOLA/IDOR.",
+      "Never use Python f-strings inside SQL queries.",
+      "Rate-limit login, signup, and password-reset endpoints using Redis.",
+      "Keep secret keys out of Git and keep production error messages generic."
     ],
     relatedConcepts: [
-      { id: "module-9-auth", label: "Module 9: Auth & RBAC" },
-      { id: "module-10-middleware", label: "Module 10: Security Headers & CORS" }
+      { id: "module-9-auth", label: "Module 9: JWT & Argon2 Passwords" },
+      { id: "module-10-middleware", label: "Module 10: CORS & Security Headers" }
     ],
     interviewQuestions: [
       {
-        q: "What is BOLA (Broken Object Level Authorization) and how do you prevent it in FastAPI?",
-        a: "BOLA occurs when an authenticated user accesses or modifies another user's resource simply by changing an ID in the URL (e.g., /invoices/102). Prevent it by always checking resource.owner_id == current_user.id (or admin role) in the query or dependency.",
-        followUp: "Does SQLAlchemy protect against SQL injection automatically? (Yes when using ORM expressions or bound parameters like :param, but NOT if you pass f-strings into text().)"
+        q: "What is BOLA (Broken Object Level Authorization) and how do you stop it?",
+        a: "BOLA happens when a logged-in user guesses another user's ID in the URL (like /invoices/55) and reads their data. Stop it by always checking owner_id == current_user.id in your database query.",
+        followUp: "Does SQLAlchemy prevent SQL injection automatically? (Yes when using ORM select().where() or bound parameters, but NO if you put f-strings inside text().)"
       }
     ],
     exercises: [
       {
         id: "ex-m19-1",
         difficulty: "Medium",
-        title: "Fix Vulnerable Endpoint",
-        prompt: "Identify 3 vulnerabilities in a snippet that uses text(f'SELECT * FROM users WHERE id={uid}'), returns User ORM directly with hashed_password, and has CORSMiddleware(allow_origins=['*'], allow_credentials=True)—and rewrite it securely.",
-        hint: "Replace text(f...) with select(User).where(...), add UserOut response_model, and list explicit CORS origins."
+        title: "Secure a Vulnerable Route",
+        prompt: "A route runs text(f'SELECT * FROM notes WHERE id={note_id}'), skips owner check, and returns the note. Rewrite it safely using select(Note).where(...) and owner_id check.",
+        hint: "Use select(Note).where(Note.id == note_id, Note.owner_id == user['id'])."
       }
     ]
   },
@@ -708,44 +806,43 @@ def get_my_order(order_id: int, current_user: dict = Depends(get_current_user), 
     title: "Performance Optimization & Caching",
     phase: "Advanced",
     readTime: "24 min",
-    summary: "Profile and accelerate FastAPI backends: eliminate N+1 queries with selectinload/joinedload, add DB indexes, tune connection pools, cache hot reads in Redis, compress responses (GZip), use ORJSONResponse, and load-test with Locust/k6.",
+    summary: "Find and fix slow FastAPI endpoints: eliminate N+1 database queries with selectinload, add database indexes, cache frequent reads in Redis, use cursor pagination, ORJSONResponse, and GZip.",
     checklist: [
-      "Diagnose and fix SQLAlchemy N+1 queries using selectinload / joinedload",
-      "Implement Redis Cache-Aside with TTL and cache invalidation",
-      "Use ORJSONResponse and GZipMiddleware for fast JSON serialization and smaller payloads",
-      "Design DB indexes, cursor/keyset pagination, and load testing workflows"
+      "Understand and fix the N+1 query problem using selectinload",
+      "Cache repeated database reads in Redis with an expiration time (TTL)",
+      "Use ORJSONResponse and GZipMiddleware for faster, smaller JSON replies",
+      "Know when to add database indexes and switch from OFFSET to Cursor pagination"
     ],
-    intro: "FastAPI itself adds less than a millisecond of overhead—almost every slow API bottleneck comes from N+1 database queries, missing indexes, uncached heavy reads, or blocking calls on the event loop.",
     whatIsIt: `
-      <p><strong>Performance Optimization</strong> combines profiling, database query tuning, Redis caching, fast JSON serialization (<code>orjson</code>), and horizontal worker tuning to keep p95/p99 latency low under load.</p>
+      <p><strong>Performance Optimization</strong> means finding why an API endpoint feels slow (usually slow database queries or missing caching) and making it respond in a few milliseconds even when thousands of users visit at once.</p>
     `,
     whyUseIt: `
       <ul>
-        <li><strong>Eliminate N+1 Queries:</strong> Fetching 50 orders and lazy-loading each order's customer runs 51 SQL queries instead of 2!</li>
-        <li><strong>Sub-Millisecond Reads:</strong> Redis caching reduces database CPU load by 80–95% on read-heavy endpoints.</li>
+        <li><strong>FastAPI Is Already Fast:</strong> FastAPI adds under 1 millisecond of overhead. Almost every slow API is caused by talking to the database too many times (N+1 queries) or scanning huge unindexed tables.</li>
+        <li><strong>Save Database Costs:</strong> Caching popular data in Redis cuts database work by 80%–95%!</li>
       </ul>
     `,
-    howItWorks: `
-      <p>Use <strong>Cache-Aside</strong>: check Redis first -> on cache miss, query PostgreSQL -> store serialized JSON in Redis with a TTL -> return. On <code>PATCH</code>/<code>DELETE</code>, invalidate the key. For SQLAlchemy relationships, use <code>options(selectinload(Order.items))</code> to eager-load in 1 extra <code>IN (...)</code> query.</p>
-    `,
-    realWorldUseCase: "An e-commerce homepage endpoint dropped from 620 ms (140 DB queries) to 8 ms by fixing N+1 queries with <code>selectinload</code>, adding composite Postgres indexes, switching to <code>ORJSONResponse</code>, and caching product lists in Redis for 60 seconds.",
     easyExplanation: `
       <div class="fastapi-callout-analogy">
-        <strong>Grocery Trip Analogy:</strong> An <strong>N+1 query</strong> is driving to the grocery store 20 separate times—once for milk, once for bread, once for eggs. <strong>Eager loading (<code>selectinload</code>)</strong> brings a shopping list and grabs everything in one trip! <strong>Redis caching</strong> is keeping milk in your own kitchen fridge so you don't drive to the store at all.
+        <strong>Grocery Shopping Example (N+1 Queries &amp; Caching):</strong><br>
+        • An <strong>N+1 Query</strong> is driving to the grocery store 20 separate times—once for milk, once for bread, once for eggs. <strong>Eager Loading (<code>selectinload</code>)</strong> brings one shopping list and grabs everything in 2 quick steps!<br>
+        • <strong>Redis Caching</strong> is keeping cold milk inside your kitchen fridge—so you grab it in 2 seconds without driving to the store at all!
       </div>
     `,
-    subtopicsHtml: `
-      <h3>Key Bottlenecks &amp; Fixes</h3>
-      <ul>
-        <li><strong>N+1 Queries:</strong> Use <code>select(Author).options(selectinload(Author.books))</code>.</li>
-        <li><strong>Slow Offset Pagination on Deep Pages:</strong> <code>OFFSET 100000</code> scans 100k rows; use <strong>Cursor/Keyset pagination</strong> (<code>WHERE id &lt; last_id ORDER BY id DESC LIMIT 20</code>).</li>
-        <li><strong>JSON Serialization:</strong> Install <code>orjson</code> and set <code>FastAPI(default_response_class=ORJSONResponse)</code> for 3x–10x faster JSON encoding on large arrays.</li>
-        <li><strong>Load Testing:</strong> Benchmark with <strong>Locust</strong> (Python) or <strong>k6</strong> to measure p95 latency and RPS before launching.</li>
-      </ul>
+    howItWorks: `
+      <p>Four biggest speed wins in FastAPI:</p>
+      <ol>
+        <li><strong>Fix N+1 Queries:</strong> When fetching 50 authors and their books, add <code>.options(selectinload(Author.books))</code> so SQLAlchemy loads all books in 1 batched SQL query instead of 50 extra queries.</li>
+        <li><strong>Redis Cache-Aside:</strong> Check Redis first -> if found, return immediately! If not found, query PostgreSQL, save the JSON in Redis for 60 seconds (<code>setex</code>), and return it.</li>
+        <li><strong>Faster JSON &amp; Compression:</strong> Use <code>ORJSONResponse</code> (built in Rust/C) and <code>GZipMiddleware</code> to shrink large JSON responses.</li>
+        <li><strong>Cursor Pagination &amp; Indexes:</strong> Add SQL indexes on columns used in <code>WHERE</code>/<code>ORDER BY</code>, and use cursor pagination (<code>WHERE id &lt; last_id LIMIT 20</code>) instead of huge <code>OFFSET 100000</code>.</li>
+      </ol>
     `,
+    intro: "Let's load authors + books without N+1 queries using selectinload, add Redis caching, and enable ORJSONResponse + GZip compression.",
     codeExamples: [
       {
-        label: "perf/optimization.py — Eager Loading, Redis Cache-Aside & ORJSONResponse",
+        goal: "Speed up database lists with selectinload, Redis caching, ORJSONResponse, and GZip.",
+        label: "perf/optimization.py",
         lang: "python",
         code: `import json
 from fastapi import Depends, FastAPI
@@ -755,13 +852,15 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+# Use ultra-fast ORJSONResponse by default across the app
 app = FastAPI(default_response_class=ORJSONResponse)
+# Compress responses larger than 1000 bytes
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 
 
 @app.get("/authors-with-books")
-async def list_authors_fast(db: AsyncSession = Depends(get_async_db)):
-    # Fixes N+1: executes 2 fast SQL queries total regardless of how many authors exist
+async def get_authors_fast(db: AsyncSession = Depends(get_async_db)):
+    # selectinload loads all books in 1 extra query instead of 50 separate queries!
     stmt = select(Author).options(selectinload(Author.books)).limit(50)
     authors = (await db.scalars(stmt)).all()
     return authors
@@ -770,48 +869,63 @@ async def list_authors_fast(db: AsyncSession = Depends(get_async_db)):
 @app.get("/leaderboard")
 async def get_leaderboard(redis_client=Depends(get_redis), db: AsyncSession = Depends(get_async_db)):
     cache_key = "leaderboard:top10"
+
+    # 1. Check Redis fridge first
     cached = await redis_client.get(cache_key)
     if cached:
         return json.loads(cached)
 
+    # 2. Cache miss: query PostgreSQL once and save in Redis for 60 seconds
     rows = (await db.scalars(select(Student).order_by(Student.gpa.desc()).limit(10))).all()
     data = [{"id": s.id, "name": s.full_name, "gpa": s.gpa} for s in rows]
-    await redis_client.setex(cache_key, 60, json.dumps(data))  # 60s TTL
-    return data`
+    await redis_client.setex(cache_key, 60, json.dumps(data))
+    return data`,
+        method: "GET",
+        url: "http://127.0.0.1:8000/leaderboard",
+        statusCode: "200 OK",
+        output: `[{"id": 4, "name": "Sara Khan", "gpa": 3.98}]  # Served in ~1ms from Redis on repeat calls!`
       }
     ],
+    flowSummary: "GET /leaderboard -> checks Redis for 'leaderboard:top10' -> if cached, returns in ~1ms -> if missing, queries Postgres once, stores result in Redis for 60s, and returns compressed ORJSON.",
     lineByLine: [
-      { code: "default_response_class=ORJSONResponse", explanation: "Replaces stdlib json with Rust/C-backed orjson globally across all endpoints." },
-      { code: "GZipMiddleware(minimum_size=1000)", explanation: "Compresses responses >= 1 KB to cut network transfer time." },
-      { code: "options(selectinload(Author.books))", explanation: "Eager-loads related rows in one batched IN query—critical in async SQLAlchemy where lazy loading raises MissingGreenlet." },
-      { code: "await redis_client.setex(cache_key, 60, ...)", explanation: "Caches expensive query results with an automatic 60-second expiration." }
+      { code: "default_response_class=ORJSONResponse", explanation: "Serializes big Python lists to JSON much faster than standard json." },
+      { code: "GZipMiddleware(minimum_size=1000)", explanation: "Compresses responses over 1 KB so they travel faster over the internet." },
+      { code: "options(selectinload(Author.books))", explanation: "Fixes N+1 queries by loading related items in one single batched query." },
+      { code: "await redis_client.setex(cache_key, 60, ...)", explanation: "Saves the answer in Redis and automatically deletes it after 60 seconds." }
     ],
+    realWorldUseCase: "High-traffic homepages, leaderboards, product catalogs, and analytics dashboards use Redis caching + <code>selectinload</code> + load testing (with <strong>Locust</strong> or <strong>k6</strong>) to handle thousands of users smoothly.",
     commonMistakes: [
-      "Assuming async automatically makes a slow unindexed SQL query fast—async only helps concurrency, not single-query DB scan speed (add indexes!).",
-      "Caching user-specific private data under a shared key without including <code>user_id</code> in the Redis key."
+      "Thinking <code>async def</code> makes a slow SQL query faster by itself—if a table lacks an index on <code>email</code>, Postgres still scans every row!",
+      "Saving private user data in a shared Redis key without putting <code>user_id</code> in the key name."
     ],
     bestPractices: [
-      "Run <code>EXPLAIN ANALYZE</code> in PostgreSQL on slow queries and add B-tree/GIN indexes on frequent <code>WHERE</code> and <code>ORDER BY</code> columns.",
-      "Benchmark realistic concurrent traffic with <strong>Locust</strong> or <strong>k6</strong> and track p95/p99 latency."
+      "Test your API speed under load with <strong>Locust</strong> or <strong>k6</strong> before launching.",
+      "Add indexes on columns you search or sort by often."
+    ],
+    quickRevision: [
+      "Fix N+1 queries with SQLAlchemy's <code>selectinload()</code>.",
+      "Cache repeated read-heavy queries in Redis with a TTL.",
+      "Use <code>ORJSONResponse</code> and <code>GZipMiddleware</code> for large JSON replies.",
+      "Use cursor pagination (<code>WHERE id &lt; last_id</code>) on huge tables."
     ],
     relatedConcepts: [
-      { id: "module-7-database", label: "Module 7: Connection Pooling & Indexes" },
-      { id: "module-24-logging", label: "Module 24: Monitoring & Observability" }
+      { id: "module-7-database", label: "Module 7: Connection Pooling & Databases" },
+      { id: "module-24-logging", label: "Module 24: Monitoring Latency" }
     ],
     interviewQuestions: [
       {
-        q: "What is the N+1 query problem in SQLAlchemy and how do you solve it?",
-        a: "Fetching N parent records in 1 query and then triggering N extra queries when iterating over parent.children (lazy loading). Solve it with eager loading: selectinload() (for collections) or joinedload() (for many-to-one).",
-        followUp: "Why does lazy loading fail immediately in AsyncSession? (Async SQLAlchemy forbids implicit synchronous I/O during attribute access and raises MissingGreenlet.)"
+        q: "What is the N+1 query problem and how do you fix it in SQLAlchemy 2.0?",
+        a: "It happens when you fetch N parent items (1 query) and then accidentally trigger N extra SQL queries inside a loop reading item.children. Fix it with select(Parent).options(selectinload(Parent.children)).",
+        followUp: "How does Redis caching speed up FastAPI? (It keeps frequent answers in super-fast RAM so FastAPI skips querying the database on repeat requests.)"
       }
     ],
     exercises: [
       {
         id: "ex-m20-1",
         difficulty: "Medium",
-        title: "Keyset (Cursor) Pagination Endpoint",
-        prompt: "Implement GET /feed?cursor=0&limit=20 using WHERE id > cursor ORDER BY id ASC LIMIT 20 and return next_cursor instead of slow OFFSET pagination.",
-        hint: "Return {'items': rows, 'next_cursor': rows[-1].id if rows else None}."
+        title: "Cursor Pagination Route",
+        prompt: "Build GET /posts?cursor=0&limit=20 using WHERE Post.id > cursor ORDER BY Post.id ASC LIMIT 20, returning items and next_cursor.",
+        hint: "Set next_cursor = items[-1].id if items else None."
       }
     ]
   }

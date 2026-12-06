@@ -1,7 +1,6 @@
 /**
- * MLForge FastAPI Interview Preparation & Coding Practice Database
- * Categorized Q&As (Beginner, Intermediate, Advanced, Real-World Scenarios, Production),
- * Interactive Practice MCQs, and 16 Hands-On Coding Exercises across all 14 core areas.
+ * MLForge FastAPI Interview Preparation & Coding Practice (Simple English)
+ * 20 Q&As (Beginner -> Production & Scenarios) + 6 MCQs + 14 Hands-On Coding Exercises.
  */
 
 window.MLForge = window.MLForge || {};
@@ -14,36 +13,36 @@ MLForge.fastapi.data.interview = {
     {
       id: "iq-1",
       level: "Beginner",
-      category: "Fundamentals",
+      category: "Basics",
       question: "What is FastAPI?",
-      shortAnswer: "FastAPI is a modern, high-performance Python web framework for building REST and WebSocket APIs using standard Python type hints.",
+      shortAnswer: "FastAPI is a modern, very fast Python framework for building web APIs using normal Python type hints. It checks incoming data and builds interactive test pages (/docs) automatically.",
       example: `@app.get("/items/{item_id}")\nasync def read_item(item_id: int, q: str | None = None):\n    return {"item_id": item_id, "q": q}`,
-      followUp: "Which two core libraries power FastAPI under the hood? (Starlette for web/ASGI and Pydantic for validation/serialization.)"
+      followUp: "Which two Python libraries power FastAPI inside? (Starlette for web routing and Pydantic for checking data.)"
     },
     {
       id: "iq-2",
       level: "Beginner",
       category: "Architecture",
       question: "What is ASGI?",
-      shortAnswer: "ASGI (Asynchronous Server Gateway Interface) is the Python specification for async web servers and frameworks supporting asyncio, HTTP/2, and WebSockets.",
+      shortAnswer: "ASGI (Asynchronous Server Gateway Interface) is a modern rulebook that lets Python web servers handle many waiting tasks at the same time (using async/await) as well as live WebSockets.",
       example: `uvicorn app.main:app --host 0.0.0.0 --port 8000`,
-      followUp: "Name two popular ASGI servers. (Uvicorn and Hypercorn.)"
+      followUp: "Which ASGI server is normally used to run FastAPI? (Uvicorn.)"
     },
     {
       id: "iq-3",
       level: "Beginner",
       category: "Architecture",
       question: "What is the difference between WSGI and ASGI?",
-      shortAnswer: "WSGI (used by Flask/sync Django) handles one synchronous request per thread and blocks on I/O. ASGI (used by FastAPI) runs an async event loop allowing thousands of concurrent I/O operations plus WebSockets.",
-      example: "# WSGI: 1 worker thread waits idle during 200ms DB call\n# ASGI: 1 worker switches to handle other requests while awaiting DB",
-      followUp: "Can FastAPI still run synchronous libraries? (Yes—plain def routes run in an AnyIO threadpool automatically.)"
+      shortAnswer: "WSGI (used by Flask and older Django) handles only one synchronous request per worker thread at a time—if it waits on a database, that worker sits idle. ASGI handles many waiting tasks at once on one worker and also supports WebSockets.",
+      example: "# WSGI: 1 worker waits frozen during a 200ms database call\n# ASGI: 1 worker helps other users while waiting for the database",
+      followUp: "Can FastAPI still run older synchronous libraries? (Yes—FastAPI runs regular def endpoints in a worker thread pool automatically.)"
     },
     {
       id: "iq-4",
       level: "Beginner",
       category: "Validation",
       question: "What is Pydantic?",
-      shortAnswer: "Pydantic is a Rust-accelerated data validation and serialization library (pydantic-core in v2) that parses incoming JSON into typed Python BaseModel instances and raises 422 errors on invalid input.",
+      shortAnswer: "Pydantic is a fast Python library that checks incoming JSON data against your rules (like email format or age >= 18). If data is wrong, FastAPI automatically replies with a clear HTTP 422 error.",
       example: `class UserCreate(BaseModel):\n    email: EmailStr\n    age: int = Field(ge=18)`,
       followUp: "What replaced .dict() and @validator in Pydantic v2? (.model_dump() and @field_validator.)"
     },
@@ -52,9 +51,9 @@ MLForge.fastapi.data.interview = {
       level: "Beginner",
       category: "Routing",
       question: "What is APIRouter?",
-      shortAnswer: "APIRouter is a mini-FastAPI router used to split endpoints by feature/domain (e.g., users.py, orders.py) with shared prefixes, OpenAPI tags, and dependencies, then mounted onto the main app.",
+      shortAnswer: "APIRouter lets you split routes into separate clean files by feature (like users.py and orders.py) with shared URL prefixes and tags, then connect them into main.py.",
       example: `router = APIRouter(prefix="/users", tags=["Users"])\napp.include_router(router, prefix="/api/v1")`,
-      followUp: "How do you apply an auth check to every route in one router? (Pass dependencies=[Depends(verify_user)] to APIRouter(...).)"
+      followUp: "How do you run a login check on every route in one router? (Pass dependencies=[Depends(get_current_user)] to APIRouter(...).)"
     },
 
     // --- INTERMEDIATE ---
@@ -63,54 +62,54 @@ MLForge.fastapi.data.interview = {
       level: "Intermediate",
       category: "Dependency Injection",
       question: "How does dependency injection work in FastAPI?",
-      shortAnswer: "Using Depends(), FastAPI resolves a dependency tree before each request, caches duplicate dependencies per request by default, injects the result, and runs yield cleanup blocks after the response.",
+      shortAnswer: "Dependency Injection means giving a route what it needs (like a database session or logged-in user) from outside using Depends(). FastAPI runs the helper function first, caches its result for that request, and runs yield cleanup afterward.",
       example: `DBSession = Annotated[Session, Depends(get_db)]\n@app.get("/users")\ndef list_users(db: DBSession): ...`,
-      followUp: "How do you swap a dependency during pytest runs? (Use app.dependency_overrides[get_db] = override_fn.)"
+      followUp: "How do you replace a dependency during automated tests? (Use app.dependency_overrides[get_db] = test_db_fn.)"
     },
     {
       id: "iq-7",
       level: "Intermediate",
-      category: "Async & Concurrency",
+      category: "Async & Sync",
       question: "What is the difference between async def and def in FastAPI?",
-      shortAnswer: "async def runs directly on the single-threaded asyncio event loop (must only use non-blocking await calls). Regular def runs in FastAPI's AnyIO worker threadpool so blocking sync code won't freeze other users.",
-      example: `# Async route -> await httpx / asyncpg\n# Sync route -> psycopg2 / joblib CPU predict()`,
-      followUp: "What happens if you call time.sleep(5) inside async def? (It blocks the entire worker event loop for 5 seconds for all concurrent clients!)"
+      shortAnswer: "async def runs directly on the single Event Loop—use it ONLY with non-blocking await libraries (httpx, asyncpg). Normal def runs in FastAPI's Thread Pool so blocking sync code (requests, time.sleep, ML math) does not freeze other users.",
+      example: `# Async route -> await httpx / asyncpg\n# Normal def route -> requests / psycopg2 / ML predict()`,
+      followUp: "What happens if you call time.sleep(5) inside async def? (It freezes the entire worker for 5 seconds for every user!)"
     },
     {
       id: "iq-8",
       level: "Intermediate",
       category: "Lifecycle",
-      question: "How does FastAPI handle requests end-to-end?",
-      shortAnswer: "Uvicorn receives TCP bytes -> outer ASGI middleware (CORS, Request ID) -> Starlette router matches path -> Path/Query/Body validated by Pydantic -> Depends() tree resolved -> route executes -> response_model filters output -> yield cleanup + response middleware.",
-      example: "# Request -> CORS -> Routing -> Pydantic -> Depends -> Handler -> response_model -> Response",
-      followUp: "Why does route order matter? (Static paths like /users/me must be declared before /users/{user_id}.)"
+      question: "How does FastAPI handle a request from start to finish?",
+      shortAnswer: "Uvicorn gets the HTTP request -> Middleware (CORS, Request ID) runs -> Router matches the URL -> Pydantic checks Path/Query/Body -> Depends() prepares DB/User -> Your function runs -> response_model hides secrets -> yield cleanup & Middleware finish.",
+      example: "# Client -> Uvicorn -> Middleware -> Router -> Pydantic -> Depends -> Handler -> response_model -> Client",
+      followUp: "Why does route order matter? (Static paths like /users/me must come before /users/{user_id}.)"
     },
     {
       id: "iq-9",
       level: "Intermediate",
       category: "Middleware",
       question: "What is middleware in FastAPI?",
-      shortAnswer: "Middleware wraps every incoming HTTP request and outgoing response to handle cross-cutting concerns like CORS, timing, correlation IDs, GZip compression, and security headers.",
+      shortAnswer: "Middleware is code that wraps every single request and response in your app. Developers use it for CORS headers, measuring speed, adding Request IDs, and security headers.",
       example: `@app.middleware("http")\nasync def timer(request: Request, call_next):\n    resp = await call_next(request)\n    return resp`,
-      followUp: "In what order do multiple middlewares execute? (LIFO: the last registered middleware runs first on requests and last on responses.)"
+      followUp: "In what order do multiple middlewares run? (Like an onion: the last one added runs first on incoming requests.)"
     },
     {
       id: "iq-10",
       level: "Intermediate",
       category: "Databases",
       question: "What is SQLAlchemy and what is Alembic?",
-      shortAnswer: "SQLAlchemy 2.0 is Python's premier SQL toolkit and ORM (mapping Python classes to SQL tables cleanly with Mapped/select). Alembic is SQLAlchemy's schema migration tool that tracks table/column changes in versioned scripts.",
+      shortAnswer: "SQLAlchemy 2.0 lets you define SQL tables as Python classes and write safe Python queries instead of raw SQL strings. Alembic is a migration tool that safely adds or edits columns on live databases without losing data.",
       example: `alembic revision --autogenerate -m "add gpa column"\nalembic upgrade head`,
-      followUp: "Why shouldn't you use Base.metadata.create_all() in production? (It cannot modify existing tables or columns without dropping data.)"
+      followUp: "Why shouldn't we use Base.metadata.create_all() in production? (It cannot add new columns to tables that already exist.)"
     },
     {
       id: "iq-11",
       level: "Intermediate",
       category: "Databases",
       question: "How do you handle database sessions cleanly in FastAPI?",
-      shortAnswer: "Create one shared Engine at startup, then use a per-request yield dependency (get_db) that opens a Session, yields it to the route, commits/rolls back appropriately, and closes it in a finally block.",
+      shortAnswer: "Create one database Engine at startup, then use a yield dependency (get_db) that opens a Session for one request, commits or rolls back changes, and always closes the Session in a finally block.",
       example: `def get_db():\n    db = SessionLocal()\n    try:\n        yield db\n    finally:\n        db.close()`,
-      followUp: "Why set expire_on_commit=False in async_sessionmaker? (Prevents MissingGreenlet errors when Pydantic reads attributes after commit.)"
+      followUp: "Why set expire_on_commit=False in async_sessionmaker? (So FastAPI can still read fields on returned objects after commit without raising an error.)"
     },
 
     // --- ADVANCED ---
@@ -118,28 +117,28 @@ MLForge.fastapi.data.interview = {
       id: "iq-12",
       level: "Advanced",
       category: "Authentication",
-      question: "What is OAuth2 and how does JWT authentication work in FastAPI?",
-      shortAnswer: "OAuth2 defines token-based flows (like OAuth2PasswordBearer reading Authorization: Bearer <token>). A JWT is a signed Header.Payload.Signature token containing claims (sub, role, exp) verified with your server's SECRET_KEY.",
+      question: "What is OAuth2 and how does JWT authentication work?",
+      shortAnswer: "OAuth2 gives us standard login flows like OAuth2PasswordBearer (reading 'Authorization: Bearer <token>'). A JWT is a signed token with 3 parts (Header.Payload.Signature) carrying user info and an expiry time, checked using your server's SECRET_KEY.",
       example: `oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")`,
-      followUp: "Why should JWT payloads never store passwords or sensitive secrets? (JWT payloads are Base64URL-encoded, not encrypted—anyone can decode them.)"
+      followUp: "Why should you never store passwords inside a JWT payload? (Because anyone can decode Base64 and read the payload; the signature only stops editing.)"
     },
     {
       id: "iq-13",
       level: "Advanced",
       category: "Background Jobs",
-      question: "What are background tasks, and what is the difference between BackgroundTasks and Celery?",
-      shortAnswer: "BackgroundTasks runs quick in-process work right after sending an HTTP response (emails, audit logs). Celery + Redis runs durable, retryable, CPU-heavy or long tasks in separate worker processes that survive server restarts.",
+      question: "What is the difference between BackgroundTasks and Celery?",
+      shortAnswer: "FastAPI BackgroundTasks runs tiny, quick jobs (like sending 1 welcome email) right after replying to the user, inside the same server. Celery + Redis runs slow, heavy, or critical jobs on separate workers with automatic retries even if the web server restarts.",
       example: `background_tasks.add_task(send_email, user.email)  # vs celery_task.delay(job_id)`,
-      followUp: "Can BackgroundTasks reuse the request's yield DB session? (No—the request session closes after response; open a fresh session inside the task.)"
+      followUp: "Can BackgroundTasks reuse the route's get_db session? (No—the route closes that session when finished; open a fresh session inside the task.)"
     },
     {
       id: "iq-14",
       level: "Advanced",
       category: "Testing",
-      question: "How do you test FastAPI applications effectively?",
-      shortAnswer: "Use pytest with TestClient(app) (or httpx.AsyncClient + ASGITransport), swap databases and auth via app.dependency_overrides, and mock external APIs with respx/AsyncMock.",
+      question: "How do you test FastAPI applications?",
+      shortAnswer: "Use pytest with TestClient(app) (or httpx.AsyncClient), replace the real database and auth user using app.dependency_overrides, and mock outside APIs so tests run fast in milliseconds.",
       example: `with TestClient(app) as client:\n    res = client.post("/students/", json={...})\n    assert res.status_code == 201`,
-      followUp: "Why wrap TestClient(app) in a with block? (So FastAPI's lifespan startup and shutdown hooks execute during tests.)"
+      followUp: "Why wrap TestClient(app) in a 'with' block? (So FastAPI's lifespan startup and shutdown functions run during tests.)"
     },
 
     // --- REAL-WORLD SCENARIOS & PRODUCTION ---
@@ -148,111 +147,111 @@ MLForge.fastapi.data.interview = {
       level: "Production",
       category: "Deployment",
       question: "How do you deploy FastAPI to production?",
-      shortAnswer: "Package in a slim non-root Docker image, run Uvicorn workers (or Gunicorn with UvicornWorker) behind Nginx/ALB with HTTPS, store secrets in env vars, run Alembic migrations pre-deploy, and expose /health/live & /health/ready.",
+      shortAnswer: "Put the app in a small non-root Docker image, run multiple Uvicorn workers (or scale containers behind a load balancer), place Nginx in front for HTTPS SSL, keep secrets in environment variables, run Alembic migrations, and add /health checks.",
       example: `uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 4 --proxy-headers`,
-      followUp: "How many workers should you run inside a Kubernetes pod? (Usually 1 worker per container so Kubernetes manages CPU limits and replica scaling.)"
+      followUp: "How many Uvicorn workers should run inside one Kubernetes container? (Usually 1 worker per container, and let Kubernetes run multiple containers.)"
     },
     {
       id: "iq-16",
       level: "Production",
       category: "Performance",
-      question: "How do you diagnose and improve FastAPI API performance?",
-      shortAnswer: "Eliminate N+1 SQL queries with selectinload, add Postgres indexes, tune connection pools, cache hot reads in Redis, replace sync requests/psycopg2 in async routes with httpx/asyncpg, use ORJSONResponse, and load-test with Locust/k6.",
+      question: "How do you make a slow FastAPI endpoint faster?",
+      shortAnswer: "Fix N+1 database queries using selectinload(), add SQL indexes on columns you search, cache popular answers in Redis, replace blocking calls in async def with httpx/asyncpg, use ORJSONResponse, and test under load with Locust or k6.",
       example: `select(Author).options(selectinload(Author.books))`,
-      followUp: "Why does OFFSET 100000 slow down? (Postgres must scan and discard 100k rows; use keyset/cursor pagination WHERE id < last_id.)"
+      followUp: "Why does OFFSET 100000 get slow? (The database has to count and throw away 100,000 rows first; use cursor pagination WHERE id < last_id.)"
     },
     {
       id: "iq-17",
       level: "Production",
       category: "Security",
-      question: "How do you secure a production FastAPI application?",
-      shortAnswer: "Validate all inputs via Pydantic (extra='forbid'), hash passwords with Argon2 (pwdlib), enforce object ownership checks (prevent BOLA/IDOR), restrict CORS origins, rate-limit auth endpoints via Redis, use HTTPS, and strip stack traces in prod.",
+      question: "How do you keep a FastAPI application secure?",
+      shortAnswer: "Validate inputs with Pydantic (extra='forbid'), hash passwords with Argon2, always check resource ownership (owner_id == current_user.id), restrict CORS origins, rate-limit login routes with Redis, use HTTPS, and hide raw tracebacks in production.",
       example: `select(Order).where(Order.id == order_id, Order.owner_id == user.id)`,
-      followUp: "What is the #1 OWASP API vulnerability? (Broken Object Level Authorization / BOLA—failing to verify resource ownership after login.)"
+      followUp: "What is BOLA / IDOR? (When a logged-in user accesses someone else's data just by changing an ID in the URL because the server forgot to check owner_id.)"
     },
     {
       id: "iq-18",
       level: "Scenario",
       category: "Production Debugging",
-      question: "Scenario: Your FastAPI service suddenly stalls for all users whenever one endpoint calls a slow third-party API. What is wrong and how do you fix it?",
-      shortAnswer: "Someone likely used the synchronous `requests` library (or forgot `await`) inside an `async def` endpoint without a timeout, blocking the asyncio event loop. Fix by switching to a shared `httpx.AsyncClient` with strict timeouts (`connect=2.0, read=5.0`) and `await client.get(...)`.",
+      question: "Scenario: Your FastAPI server freezes for ALL users whenever one endpoint calls a slow third-party API. Why and how do you fix it?",
+      shortAnswer: "Someone probably used the blocking 'requests' library (or forgot 'await') inside an 'async def' route without a timeout, freezing the whole Event Loop. Fix it by using 'httpx.AsyncClient' with a strict timeout and 'await client.get(...)'.",
       example: `async with httpx.AsyncClient(timeout=5.0) as client:\n    r = await client.get(url)`,
-      followUp: "What if the third-party SDK has no async version? (Make the endpoint a regular `def` or wrap the call with `await asyncio.to_thread(sdk_call)`.)"
+      followUp: "What if the third-party library has no async version? (Make the route a normal 'def' function or use 'await asyncio.to_thread(fn)'.)"
     },
     {
       id: "iq-19",
       level: "Scenario",
       category: "ML Serving",
-      question: "Scenario: A PyTorch FastAPI deployment crashes with CUDA Out-Of-Memory immediately on startup in Docker. Why?",
-      shortAnswer: "Running `uvicorn --workers 4` spawns 4 separate OS processes, each loading a full copy of the GPU model into VRAM simultaneously. Fix by setting `--workers 1` per GPU container (loading once in `lifespan` with `torch.inference_mode()`), or batching via Triton/TorchServe.",
+      question: "Scenario: A PyTorch FastAPI container crashes with CUDA Out-Of-Memory right on startup. Why?",
+      shortAnswer: "Running 'uvicorn --workers 4' starts 4 separate Python processes, so 4 copies of your huge GPU model get loaded onto the GPU at once! Fix it by setting '--workers 1' per GPU container and loading the model once in lifespan.",
       example: `@asynccontextmanager\nasync def lifespan(app: FastAPI):\n    app.state.model = load_model_once()\n    yield`,
-      followUp: "How do you serve batch predictions efficiently? (Accept list[Features] and run one vectorized forward pass.)"
+      followUp: "How can you serve many ML items faster? (Accept a list of items on /predict/batch and score them in one NumPy/PyTorch matrix pass.)"
     },
     {
       id: "iq-20",
       level: "Scenario",
       category: "WebSockets",
-      question: "Scenario: Chat messages sent by User A do not reach User B after scaling FastAPI from 1 worker to 4 workers. Why?",
-      shortAnswer: "An in-memory ConnectionManager list only holds sockets connected to that single worker process. Fix by publishing messages to Redis Pub/Sub so all 4 workers receive every event and forward it to their local sockets.",
+      question: "Scenario: Chat messages stop reaching other users after you increase Uvicorn from 1 worker to 4 workers. Why?",
+      shortAnswer: "An in-memory Python list only sees browser tabs connected to that single worker process. Connect all 4 workers to Redis Pub/Sub so every worker shares chat messages with every user.",
       example: `await redis.publish(f"chat:{room}", json_msg)`,
-      followUp: "What Nginx headers are needed for WebSockets? (`proxy_http_version 1.1`, `Upgrade $http_upgrade`, and `Connection 'upgrade'`.)"
+      followUp: "What Nginx setting do WebSockets need? (proxy_http_version 1.1, Upgrade $http_upgrade, and Connection 'upgrade'.)"
     }
   ],
 
   mcqs: [
     {
       id: "fa-mcq-1",
-      question: "Which status code does FastAPI return automatically when a Pydantic request body fails validation?",
+      question: "Which HTTP status code does FastAPI return automatically when a JSON request body fails Pydantic checks?",
       options: ["400 Bad Request", "404 Not Found", "422 Unprocessable Content", "500 Internal Server Error"],
       answer: 2,
-      explanation: "FastAPI follows RFC 9110 / WebDAV conventions and returns HTTP 422 with structured JSON field-level validation details."
+      explanation: "FastAPI returns 422 Unprocessable Content with a clear JSON list of which fields failed and why."
     },
     {
       id: "fa-mcq-2",
-      question: "How does FastAPI execute a synchronous `def endpoint()` (without `async`)?",
+      question: "What does FastAPI do when you write a normal `def endpoint()` without `async`?",
       options: [
-        "It blocks the main asyncio event loop until finished",
-        "It automatically runs the function inside an AnyIO worker threadpool",
-        "It spawns a brand-new OS process per request",
-        "FastAPI raises a StartupError unless async def is used"
+        "It freezes the Event Loop until the function finishes",
+        "It automatically runs the function in a background Thread Pool so other users are not blocked",
+        "It starts a brand-new Docker container per request",
+        "FastAPI refuses to start unless every route has async"
       ],
       answer: 1,
-      explanation: "Regular `def` path operations and dependencies are safely dispatched to an AnyIO threadpool so blocking code does not freeze the event loop."
+      explanation: "FastAPI runs normal def functions inside an AnyIO worker thread pool safely."
     },
     {
       id: "fa-mcq-3",
-      question: "In Pydantic v2, which method converts a BaseModel instance into a Python dictionary?",
+      question: "In Pydantic v2, which method turns a BaseModel object into a Python dictionary?",
       options: ["model.to_dict()", "model.dict()", "model.model_dump()", "model.serialize()"],
       answer: 2,
-      explanation: "Pydantic v2 replaced `.dict()` with `.model_dump()` and `.json()` with `.model_dump_json()`."
+      explanation: "Pydantic v2 uses .model_dump() (replacing old .dict() from Pydantic v1)."
     },
     {
       id: "fa-mcq-4",
-      question: "Why should `CORSMiddleware` typically be registered LAST among `app.add_middleware()` calls?",
+      question: "Why do we register `CORSMiddleware` last among `app.add_middleware()` calls?",
       options: [
-        "So it runs outermost, ensuring preflight OPTIONS and error responses carry CORS headers",
-        "Because Starlette executes middlewares in FIFO order",
-        "Because CORSMiddleware refuses to boot if registered first",
-        "To disable HTTPS redirects"
+        "So it sits on the outside of the onion, handling browser OPTIONS checks first and adding CORS headers even to errors",
+        "Because middlewares run from top to bottom (FIFO)",
+        "Because CORSMiddleware crashes if registered first",
+        "To disable HTTPS"
       ],
       answer: 0,
-      explanation: "Middlewares execute in LIFO (onion) order—the last middleware added wraps everything else and runs first on incoming requests."
+      explanation: "Middlewares wrap like an onion—the last one added runs first when a request arrives."
     },
     {
       id: "fa-mcq-5",
-      question: "Which hook is the modern recommended replacement for `@app.on_event('startup')`?",
+      question: "What is the modern replacement for `@app.on_event('startup')` in FastAPI?",
       options: [
         "@app.before_first_request",
-        "An @asynccontextmanager `lifespan` passed to FastAPI(lifespan=lifespan)",
-        "A global BackgroundTasks object",
-        "A class-based Depends() inside main.py"
+        "An @asynccontextmanager `lifespan` function passed to FastAPI(lifespan=lifespan)",
+        "A global BackgroundTasks list",
+        "A middleware function"
       ],
       answer: 1,
-      explanation: "Modern FastAPI uses `@asynccontextmanager async def lifespan(app: FastAPI)` for clean startup and shutdown resource management."
+      explanation: "Modern FastAPI uses an async context manager lifespan(app) so startup and shutdown live cleanly in one place."
     },
     {
       id: "fa-mcq-6",
-      question: "What is the correct SQLAlchemy 2.0 option to load `Author.books` efficiently without N+1 queries in async sessions?",
+      question: "In SQLAlchemy 2.0, how do you load `Author.books` efficiently without causing 50 extra N+1 queries?",
       options: [
         "lazy='dynamic'",
         "session.query(Author).join_all()",
@@ -260,7 +259,7 @@ MLForge.fastapi.data.interview = {
         "Base.metadata.create_all()"
       ],
       answer: 2,
-      explanation: "`selectinload` loads all related collections in one batched `WHERE author_id IN (...)` query and works cleanly with AsyncSession."
+      explanation: "selectinload() fetches all related books in one fast batched query and works cleanly with AsyncSession."
     }
   ]
 };
@@ -270,14 +269,14 @@ MLForge.fastapi.data.exercises = [
     id: "ex-1-endpoints",
     category: "Creating Endpoints",
     difficulty: "Easy",
-    title: "Health & Version Metadata Endpoint",
-    prompt: "Create a FastAPI app with GET /health returning {'status': 'ok'} (200) and GET /meta returning app_name and version from a Settings class.",
+    title: "Health & App Info Endpoint",
+    prompt: "Create a FastAPI app with GET /health returning {'status': 'ok'} and GET /meta returning app_name and version from a Settings class.",
     starterCode: `from fastapi import FastAPI
 
 app = FastAPI()
 
 # TODO: Add GET /health and GET /meta endpoints`,
-    hint: "Use @app.get('/health') and return a dict; optionally use BaseSettings from pydantic_settings.",
+    hint: "Use @app.get('/health') and return a Python dictionary.",
     solution: `from fastapi import FastAPI
 from pydantic_settings import BaseSettings
 
@@ -302,7 +301,7 @@ async def meta():
     category: "Path & Query Parameters",
     difficulty: "Easy",
     title: "Validated Product Search Route",
-    prompt: "Build GET /categories/{category}/products accepting Path category (min_length=2), Query min_price (ge=0, default=0), and optional Query sort ('asc'|'desc').",
+    prompt: "Write GET /categories/{category}/products where category has min_length=2, Query min_price >= 0 (default 0), and optional Query sort ('asc' or 'desc').",
     starterCode: `from typing import Annotated, Literal
 from fastapi import FastAPI, Path, Query
 
@@ -328,8 +327,8 @@ async def search_products(
     id: "ex-3-validation",
     category: "Request Validation",
     difficulty: "Medium",
-    title: "Cross-Field Date Range Validation",
-    prompt: "Create a BookingCreate Pydantic v2 schema with room_id (int > 0), check_in (date), check_out (date), and a @model_validator ensuring check_out > check_in.",
+    title: "Check-In & Check-Out Date Validator",
+    prompt: "Create a BookingCreate BaseModel with room_id (> 0), check_in (date), check_out (date), and a @model_validator making sure check_out is after check_in.",
     starterCode: `from datetime import date
 from pydantic import BaseModel, Field, model_validator
 
@@ -338,7 +337,7 @@ class BookingCreate(BaseModel):
     check_in: date
     check_out: date
     # TODO: Add @model_validator(mode='after')`,
-    hint: "Check if self.check_out <= self.check_in and raise ValueError(...).",
+    hint: "If self.check_out <= self.check_in, raise ValueError('check_out must be after check_in').",
     solution: `from datetime import date
 from pydantic import BaseModel, Field, model_validator
 
@@ -352,18 +351,18 @@ class BookingCreate(BaseModel):
         if self.check_out <= self.check_in:
             raise ValueError("check_out must be after check_in")
         return self`,
-    expectedOutput: "POST with check_out <= check_in automatically returns HTTP 422."
+    expectedOutput: "Sending check_out <= check_in automatically returns HTTP 422."
   },
   {
     id: "ex-4-schemas",
     category: "Pydantic Schemas",
     difficulty: "Easy",
-    title: "Separate Input & Safe Output Schemas",
-    prompt: "Define UserSignup (email, password min_length=8) and UserOut (id, email) with ConfigDict(from_attributes=True) so hashed_password is never exposed.",
+    title: "Hide Passwords with Separate Schemas",
+    prompt: "Create UserSignup (email + password min 8 chars) and UserOut (id + email only) with ConfigDict(from_attributes=True) so passwords are never sent back.",
     starterCode: `from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 # TODO: UserSignup and UserOut`,
-    hint: "Do not include password or hashed_password on UserOut, and attach response_model=UserOut on the route.",
+    hint: "Leave password out of UserOut and pass response_model=UserOut to the route.",
     solution: `from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 class UserSignup(BaseModel):
@@ -374,14 +373,14 @@ class UserOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int
     email: EmailStr`,
-    expectedOutput: "Returning DB user with hashed_password outputs only {'id': 1, 'email': '...'}"
+    expectedOutput: "Returning a DB user with hashed_password outputs only {'id': 1, 'email': '...'}"
   },
   {
     id: "ex-5-crud",
     category: "CRUD Operations",
     difficulty: "Medium",
-    title: "Partial PATCH Update with exclude_unset",
-    prompt: "Write a PATCH /tasks/{task_id} endpoint using TaskUpdate where missing JSON fields do NOT overwrite existing record values.",
+    title: "Partial PATCH Update",
+    prompt: "Write a PATCH /tasks/{task_id} route using TaskUpdate where missing JSON fields do NOT erase existing fields.",
     starterCode: `from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
@@ -407,8 +406,8 @@ async def patch_task(task_id: int, payload: TaskUpdate):
     id: "ex-6-database",
     category: "Database Integration",
     difficulty: "Medium",
-    title: "Async SQLAlchemy 2.0 Filtered Query",
-    prompt: "Write an async FastAPI route GET /articles using AsyncSession and select(Article) with optional tag filter and pagination.",
+    title: "Async SQLAlchemy Filtered List",
+    prompt: "Write an async route GET /articles using AsyncSession and select(Article) with optional tag filtering and page/size pagination.",
     starterCode: `from fastapi import Depends
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -426,21 +425,21 @@ from sqlalchemy.ext.asyncio import AsyncSession
         stmt = stmt.where(Article.tag == tag)
     stmt = stmt.order_by(Article.id.desc()).offset((page - 1) * size).limit(size)
     return (await db.scalars(stmt)).all()`,
-    expectedOutput: "Executes parameterized SELECT ... ORDER BY id DESC LIMIT 10 OFFSET 0"
+    expectedOutput: "Runs safe SQL SELECT ... ORDER BY id DESC LIMIT 10 OFFSET 0"
   },
   {
     id: "ex-7-auth",
     category: "Authentication",
     difficulty: "Medium",
-    title: "Verify Password & Issue JWT Access Token",
-    prompt: "Implement verify_password using pwdlib PasswordHash.recommended() and issue an HS256 JWT containing sub and exp claims via PyJWT.",
+    title: "Hash Password & Create JWT Token",
+    prompt: "Set up Argon2 password hashing via pwdlib and write create_access_token(email) using PyJWT with sub and exp claims.",
     starterCode: `from datetime import datetime, timedelta, timezone
 import jwt
 from pwdlib import PasswordHash
 
 SECRET_KEY = "demo-dev-secret-key"
 # TODO: create_access_token(user_email: str) -> str`,
-    hint: "Include 'sub': user_email and 'exp': datetime.now(timezone.utc) + timedelta(minutes=15).",
+    hint: "Put 'sub': user_email and 'exp': datetime.now(timezone.utc) + timedelta(minutes=15) inside payload.",
     solution: `from datetime import datetime, timedelta, timezone
 import jwt
 from pwdlib import PasswordHash
@@ -452,40 +451,40 @@ def create_access_token(user_email: str, minutes: int = 15) -> str:
     now = datetime.now(timezone.utc)
     payload = {"sub": user_email, "exp": now + timedelta(minutes=minutes), "iat": now}
     return jwt.encode(payload, SECRET_KEY, algorithm="HS256")`,
-    expectedOutput: "Returns compact JWT string eyJhbGciOiJIUzI1NiIs..."
+    expectedOutput: "Returns a signed JWT string eyJhbGciOiJIUzI1NiIs..."
   },
   {
     id: "ex-8-authz",
     category: "Authorization",
     difficulty: "Hard",
-    title: "RBAC Role Dependency Factory",
-    prompt: "Write a reusable require_roles(*roles) dependency factory returning 403 Forbidden if current_user['role'] is not allowed.",
+    title: "Role Permission Dependency",
+    prompt: "Write a reusable require_roles(*allowed_roles) dependency that returns 403 Forbidden if the logged-in user's role is not in allowed_roles.",
     starterCode: `from typing import Annotated
 from fastapi import Depends, HTTPException
 
 # TODO: def require_roles(*allowed_roles: str):`,
-    hint: "Return an inner dependency function accepting user: Annotated[dict, Depends(get_current_user)].",
+    hint: "Return an inner function taking user: Annotated[dict, Depends(get_current_user)].",
     solution: `def require_roles(*allowed_roles: str):
     def _checker(user: Annotated[dict, Depends(get_current_user)]):
         if user.get("role") not in allowed_roles:
-            raise HTTPException(status_code=403, detail="Insufficient permissions")
+            raise HTTPException(status_code=403, detail="You do not have permission")
         return user
     return _checker`,
-    expectedOutput: "Protected route returns 403 when user role is 'viewer' and route requires ('admin', 'editor')."
+    expectedOutput: "Protected route returns 403 when a 'viewer' tries an ('admin', 'editor') route."
   },
   {
     id: "ex-9-middleware",
     category: "Middleware",
     difficulty: "Easy",
-    title: "X-Process-Time Header Middleware",
-    prompt: "Create an HTTP middleware measuring request latency in milliseconds and setting X-Process-Time-Ms on every response.",
+    title: "Response Timer Middleware",
+    prompt: "Write an HTTP middleware that measures how long each request takes in milliseconds and adds header X-Process-Time-Ms.",
     starterCode: `import time
 from fastapi import FastAPI, Request
 
 app = FastAPI()
 
 # TODO: @app.middleware("http")`,
-    hint: "Record start = time.perf_counter(), await call_next(request), then set response.headers[...].",
+    hint: "Save start = time.perf_counter(), run response = await call_next(request), then set response.headers[...].",
     solution: `@app.middleware("http")
 async def timing_middleware(request: Request, call_next):
     start = time.perf_counter()
@@ -493,21 +492,21 @@ async def timing_middleware(request: Request, call_next):
     ms = (time.perf_counter() - start) * 1000
     response.headers["X-Process-Time-Ms"] = f"{ms:.2f}"
     return response`,
-    expectedOutput: "Every HTTP response includes header X-Process-Time-Ms: 1.42"
+    expectedOutput: "Every response includes header X-Process-Time-Ms: 1.42"
   },
   {
     id: "ex-10-exceptions",
     category: "Exception Handling",
     difficulty: "Medium",
-    title: "Custom InsufficientCreditsError Handler",
-    prompt: "Define InsufficientCreditsError(needed: int, available: int) and register an @app.exception_handler returning HTTP 402 Payment Required with structured JSON.",
+    title: "Custom Credits Error Handler",
+    prompt: "Create InsufficientCreditsError(needed, available) and register a global exception handler returning HTTP 402 JSON.",
     starterCode: `from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 app = FastAPI()
 
 # TODO: Exception class + handler`,
-    hint: "Subclass Exception, store self.needed/self.available, and return JSONResponse(status_code=402, content={...}).",
+    hint: "Subclass Exception and return JSONResponse(status_code=402, content={...}).",
     solution: `class InsufficientCreditsError(Exception):
     def __init__(self, needed: int, available: int):
         self.needed = needed
@@ -519,21 +518,21 @@ async def credits_handler(request: Request, exc: InsufficientCreditsError):
         status_code=402,
         content={"error": "INSUFFICIENT_CREDITS", "needed": exc.needed, "available": exc.available},
     )`,
-    expectedOutput: "Raising InsufficientCreditsError(10, 2) -> HTTP 402 JSON body."
+    expectedOutput: "Raising InsufficientCreditsError(10, 2) -> HTTP 402 JSON."
   },
   {
     id: "ex-11-uploads",
     category: "File Uploads",
     difficulty: "Medium",
-    title: "Validated CSV Upload Endpoint",
-    prompt: "Accept UploadFile, reject non-CSV files (415) and files > 2 MB (413) while counting rows safely.",
+    title: "Safe CSV Upload Check",
+    prompt: "Accept UploadFile, reject non-CSV files (415) and files over 2 MB (413) while reading in chunks, and return the row count.",
     starterCode: `from fastapi import FastAPI, HTTPException, UploadFile
 
 app = FastAPI()
 MAX_BYTES = 2 * 1024 * 1024
 
 # TODO: POST /upload-csv`,
-    hint: "Read in chunks with await file.read(65536) and check total bytes before storing.",
+    hint: "Read chunks with await file.read(65536) and add up len(chunk) to check MAX_BYTES.",
     solution: `@app.post("/upload-csv")
 async def upload_csv(file: UploadFile):
     if file.content_type not in {"text/csv", "application/vnd.ms-excel"}:
@@ -543,39 +542,39 @@ async def upload_csv(file: UploadFile):
     while chunk := await file.read(65536):
         total += len(chunk)
         if total > MAX_BYTES:
-            raise HTTPException(status_code=413, detail="CSV exceeds 2 MB limit")
+            raise HTTPException(status_code=413, detail="CSV is larger than 2 MB")
         chunks.append(chunk)
     lines = b"".join(chunks).decode("utf-8").splitlines()
     return {"filename": file.filename, "rows": max(0, len(lines) - 1)}`,
-    expectedOutput: "Returns {'filename': 'data.csv', 'rows': 150} or 413/415 on violation."
+    expectedOutput: "Returns {'filename': 'data.csv', 'rows': 150} or 413/415 if invalid."
   },
   {
     id: "ex-12-background",
     category: "Background Tasks",
     difficulty: "Easy",
-    title: "Post-Response Webhook Dispatcher",
-    prompt: "Create POST /invoices/{invoice_id}/finalize that marks status='finalized' immediately and schedules a background task to notify accounting.",
+    title: "Background Invoice Notice",
+    prompt: "Build POST /invoices/{invoice_id}/finalize that returns immediately and runs a background task to notify accounting.",
     starterCode: `from fastapi import BackgroundTasks, FastAPI
 
 app = FastAPI()
 
 # TODO: BackgroundTasks endpoint`,
-    hint: "Inject background_tasks: BackgroundTasks and call background_tasks.add_task(notify_fn, invoice_id).",
+    hint: "Take background_tasks: BackgroundTasks and call background_tasks.add_task(notify_fn, invoice_id).",
     solution: `def notify_accounting(invoice_id: int):
-    print(f"Dispatched invoice #{invoice_id} notice")
+    print(f"Sent notice for invoice #{invoice_id}")
 
 @app.post("/invoices/{invoice_id}/finalize")
 async def finalize_invoice(invoice_id: int, background_tasks: BackgroundTasks):
     background_tasks.add_task(notify_accounting, invoice_id)
     return {"invoice_id": invoice_id, "status": "finalized"}`,
-    expectedOutput: "Immediate 200 JSON response; notify_accounting runs right after."
+    expectedOutput: "Fast 200 JSON reply; notify_accounting runs right after."
   },
   {
     id: "ex-13-async",
     category: "Async Endpoints",
     difficulty: "Hard",
-    title: "Concurrent Multi-Service Fan-Out",
-    prompt: "Write GET /user-overview/{uid} calling /users/{uid} and /orders?user={uid} concurrently with asyncio.gather and httpx.AsyncClient, with a 2.5s timeout.",
+    title: "Call Two APIs in Parallel",
+    prompt: "Write GET /user-overview/{uid} calling /users/{uid} and /orders?user={uid} at the same time using asyncio.gather and httpx.AsyncClient (2.5s timeout).",
     starterCode: `import asyncio
 import httpx
 from fastapi import FastAPI
@@ -583,7 +582,7 @@ from fastapi import FastAPI
 app = FastAPI()
 
 # TODO: async def user_overview(uid: int)`,
-    hint: "Create one httpx.AsyncClient(timeout=2.5) and pass two client.get(...) coroutines into asyncio.gather().",
+    hint: "Open httpx.AsyncClient(timeout=2.5) and pass both client.get(...) calls into asyncio.gather().",
     solution: `@app.get("/user-overview/{uid}")
 async def user_overview(uid: int):
     async with httpx.AsyncClient(timeout=2.5) as client:
@@ -592,20 +591,20 @@ async def user_overview(uid: int):
             client.get(f"https://api.example.com/orders?user={uid}"),
         )
     return {"user": u_resp.json(), "orders": o_resp.json()}`,
-    expectedOutput: "Both HTTP calls execute concurrently in ~max(t1, t2) ms."
+    expectedOutput: "Both HTTP calls run at the same time instead of waiting one by one."
   },
   {
     id: "ex-14-testing",
     category: "Testing",
     difficulty: "Hard",
-    title: "Pytest with Dependency Override",
-    prompt: "Write a pytest function overriding get_current_user to simulate an admin user and assert GET /admin/stats returns 200 OK.",
+    title: "Test Admin Route with Override",
+    prompt: "Write a pytest function that overrides get_current_user to return a fake admin user and tests that GET /admin/stats returns 200 OK.",
     starterCode: `from fastapi.testclient import TestClient
 
 def test_admin_stats():
-    # TODO: Override get_current_user, test GET /admin/stats, then clear overrides
+    # TODO: Override get_current_user, test GET /admin/stats, and clear overrides
     pass`,
-    hint: "Always wrap TestClient(app) in a with block and call app.dependency_overrides.clear() inside finally.",
+    hint: "Wrap TestClient(app) in 'with' and clear app.dependency_overrides inside finally.",
     solution: `from fastapi.testclient import TestClient
 
 def test_admin_stats():
@@ -616,6 +615,6 @@ def test_admin_stats():
         assert res.status_code == 200
     finally:
         app.dependency_overrides.clear()`,
-    expectedOutput: "pytest reports PASSED without needing real JWT login."
+    expectedOutput: "pytest passes without needing a real login call."
   }
 ];

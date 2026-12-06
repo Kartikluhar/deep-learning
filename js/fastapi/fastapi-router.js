@@ -141,11 +141,11 @@ MLForge.fastapi.router = (function () {
       <section class="fastapi-hero">
         <div class="fastapi-hero-badge">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-          FastAPI Backend Engineering Track (Python Devs)
+          FastAPI Backend Course (Simple English)
         </div>
-        <h1 class="fastapi-hero-title">Master Production <span>FastAPI</span> Engineering</h1>
+        <h1 class="fastapi-hero-title">Learn <span>FastAPI</span> Step by Step</h1>
         <p class="fastapi-hero-desc">
-          Designed specifically for Python developers ready to build production-grade APIs. Skip Python basics and master ASGI, Pydantic v2, Dependency Injection, SQLAlchemy 2.0 &amp; Alembic, JWT + Argon2 Auth, WebSockets, Pytest, Docker, Microservices, and AI/ML Serving.
+          You already know Python. Now let's learn how to build real backend APIs using very simple English and daily-life examples. No confusing jargon—we start from your first API and go all the way to databases, login security, Docker, and AI model serving.
         </p>
         <div class="fastapi-hero-actions">
           <a href="#fastapi/topic/${lastTopic.id}" class="btn btn-primary" style="background: var(--color-fastapi-primary); border: none;">
@@ -314,10 +314,10 @@ MLForge.fastapi.router = (function () {
   function renderRoadmap() {
     const modules = getAllModules();
     const phases = [
-      { key: "Beginner", label: "Phase 1: Core FastAPI Foundations (Modules 1–5)", desc: "ASGI internals, project structure, routing, Pydantic v2, and response handling." },
-      { key: "Intermediate", label: "Phase 2: Production Backend Essentials (Modules 6–15, 17–18)", desc: "Dependency Injection, SQLAlchemy 2.0 + Postgres + Alembic, CRUD, JWT Auth & RBAC, Middleware, Errors, Files, BackgroundTasks/Celery, Async, HTTPX, OpenAPI, and Pytest." },
-      { key: "Advanced", label: "Phase 3: Real-Time, Security, Scale & Architecture (Modules 16, 19–22)", desc: "WebSockets & SSE, OWASP API Top 10 security, Redis caching & N+1 optimization, Lifespan/Generics, and Clean Architecture." },
-      { key: "Production & AI", label: "Phase 4: Deployment, Observability, Microservices & AI/ML (Modules 23–26)", desc: "Docker, Nginx, AWS/Render CI/CD, Prometheus/OpenTelemetry, Microservices, and Scikit-learn/PyTorch ML Deployment." }
+      { key: "Beginner", label: "Phase 1: FastAPI Basics (Modules 1–5)", desc: "Learn how FastAPI works, how to set up folders, create URL routes, check input data with Pydantic, and send clean responses." },
+      { key: "Intermediate", label: "Phase 2: Real Backend Features (Modules 6–15, 17–18)", desc: "Learn Dependency Injection, SQL databases and Alembic, full CRUD apps, login with JWT & passwords, Middleware, Error Handling, File Uploads, Background Tasks, Async, Calling External APIs, API Docs, and Testing." },
+      { key: "Advanced", label: "Phase 3: Real-Time, Security & Clean Code (Modules 16, 19–22)", desc: "Learn live chat with WebSockets, API security rules, making APIs faster with Redis caching, and organizing big projects cleanly." },
+      { key: "Production & AI", label: "Phase 4: Going Live, Microservices & AI/ML (Modules 23–26)", desc: "Learn Docker and Nginx deployment, logs and monitoring, splitting apps into Microservices, and serving Machine Learning models." }
     ];
 
     contentArea.innerHTML = `
@@ -456,48 +456,61 @@ MLForge.fastapi.router = (function () {
           <p style="font-size: 1.02rem; color: var(--text-secondary); margin: 0;">${m.summary}</p>
         </div>
 
-        <!-- 2. Short Introduction -->
+        <!-- 1. What is it? -->
         <section class="fastapi-section-block">
-          <h2>1. Short Introduction</h2>
-          <p>${m.intro}</p>
+          <h2>1. What is it?</h2>
+          ${m.whatIsIt}
         </section>
 
-        <!-- 3. What is it? & 4. Why do we use it? -->
+        <!-- 2. Why do we need it? -->
         <section class="fastapi-section-block">
-          <h2>2. What Is It &amp; Why Do We Use It?</h2>
-          ${m.whatIsIt}
-          <h3>Why Developers &amp; Companies Use It</h3>
+          <h2>2. Why do we need it?</h2>
           ${m.whyUseIt}
         </section>
 
-        <!-- 5. How does it work? (+ SVG Diagram) -->
+        <!-- 3. Real-Life Example -->
         <section class="fastapi-section-block">
-          <h2>3. How Does It Work Internally?</h2>
-          ${m.howItWorks}
-          ${m.diagramId && MLForge.fastapi.diagrams ? MLForge.fastapi.diagrams.renderDiagram(m.diagramId) : ''}
+          <h2>3. Real-Life Example</h2>
+          ${m.easyExplanation}
         </section>
 
-        <!-- 6. Real-World Use Case & 7. Easy Explanation -->
+        <!-- 4. How does it work? (+ Diagram & Comparisons) -->
         <section class="fastapi-section-block">
-          <h2>4. Real-World Use Case &amp; Simple Intuition</h2>
-          <div class="fastapi-callout"><strong>Real-World Production Use Case:</strong> ${m.realWorldUseCase}</div>
-          ${m.easyExplanation}
+          <h2>4. How does it work?</h2>
+          ${m.howItWorks}
+          ${m.diagramId && MLForge.fastapi.diagrams ? MLForge.fastapi.diagrams.renderDiagram(m.diagramId) : ''}
           ${m.subtopicsHtml || ''}
         </section>
 
-        <!-- 8. Practical Code Examples & 10. Expected Output -->
+        <!-- 5. Practical Example & 7. Output -->
         <section class="fastapi-section-block">
-          <h2>5. Practical Code Examples &amp; Expected Output</h2>
-          ${(m.codeExamples || []).map(ex => `
+          <h2>5. Practical Example</h2>
+          ${m.intro ? `<p>${m.intro}</p>` : ''}
+          ${(m.codeExamples || []).map((ex, eIdx) => `
+            ${ex.goal ? `<div class="fastapi-callout" style="margin: 0.75rem 0;"><strong>What we are building:</strong> ${ex.goal}</div>` : ''}
             ${MLForge.fastapi.highlight.renderBlock(ex.code, ex.lang || 'python', ex.label)}
-            ${ex.input ? `<div style="font-size: 0.83rem; font-family: var(--font-mono); color: #38bdf8; margin-bottom: 0.4rem;"><strong>Request / Command:</strong> ${MLForge.fastapi.highlight.escapeHtml(ex.input)}</div>` : ''}
-            ${ex.output ? MLForge.fastapi.highlight.renderBlock(ex.output, 'json', 'Expected Output') : ''}
+            ${(ex.method || ex.url || ex.requestBody || ex.statusCode || ex.input || ex.output) ? `
+              <div class="fastapi-output-box" style="margin-top: 0.5rem; margin-bottom: 1.25rem;">
+                <h3 style="margin-top: 0; margin-bottom: 0.6rem; font-size: 1rem;">${eIdx === 0 ? '7. Output (What Happens When We Run This)' : 'Expected Output'}</h3>
+                ${(ex.method || ex.url || ex.statusCode) ? `
+                  <div style="display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: center; margin-bottom: 0.6rem; font-size: 0.85rem;">
+                    ${ex.method ? `<span class="http-badge http-${ex.method.toLowerCase()}">${ex.method}</span>` : ''}
+                    ${ex.url ? `<code>${MLForge.fastapi.highlight.escapeHtml(ex.url)}</code>` : ''}
+                    ${ex.statusCode ? `<span class="fastapi-badge">${MLForge.fastapi.highlight.escapeHtml(ex.statusCode)}</span>` : ''}
+                  </div>
+                ` : ''}
+                ${ex.input && !ex.url ? `<div style="font-size: 0.83rem; font-family: var(--font-mono); color: #38bdf8; margin-bottom: 0.45rem;"><strong>Command / Input:</strong> ${MLForge.fastapi.highlight.escapeHtml(ex.input)}</div>` : ''}
+                ${ex.requestBody ? MLForge.fastapi.highlight.renderBlock(ex.requestBody, 'json', 'Request Body Sent by Client') : ''}
+                ${ex.output ? MLForge.fastapi.highlight.renderBlock(ex.output, ex.outputLang || 'json', 'Response / Terminal Output') : ''}
+              </div>
+            ` : ''}
           `).join('')}
         </section>
 
-        <!-- 9. Line-by-Line Code Explanation -->
+        <!-- 6. Code Explanation -->
         <section class="fastapi-section-block">
-          <h2>6. Line-by-Line Code Explanation</h2>
+          <h2>6. Code Explanation (Line by Line)</h2>
+          ${m.flowSummary ? `<div class="fastapi-callout" style="margin-bottom: 1rem;"><strong>How the Request Travels:</strong> ${m.flowSummary}</div>` : ''}
           <div class="fastapi-line-explain">
             ${(m.lineByLine || []).map(item => `
               <div class="fastapi-line-item">
@@ -508,26 +521,43 @@ MLForge.fastapi.router = (function () {
           </div>
         </section>
 
-        <!-- 11. Common Mistakes & 12. Best Practices -->
+        <!-- 8. When should we use it? -->
         <section class="fastapi-section-block">
-          <h2>7. Common Mistakes &amp; Industry Best Practices</h2>
+          <h2>8. When should we use it?</h2>
+          <p>${m.realWorldUseCase}</p>
+        </section>
+
+        <!-- 9. Common Mistakes -->
+        <section class="fastapi-section-block">
+          <h2>9. Common Mistakes &amp; Good Habits</h2>
           <div class="fastapi-callout-warning">
-            <strong>Common Mistakes to Avoid:</strong>
+            <strong>Common Mistakes Beginners Make:</strong>
             <ul style="margin-top: 0.5rem; margin-bottom: 0;">
               ${(m.commonMistakes || []).map(cm => `<li>${cm}</li>`).join('')}
             </ul>
           </div>
           <div class="fastapi-callout-tip">
-            <strong>Production Best Practices:</strong>
+            <strong>Good Habits to Follow:</strong>
             <ul style="margin-top: 0.5rem; margin-bottom: 0;">
               ${(m.bestPractices || []).map(bp => `<li>${bp}</li>`).join('')}
             </ul>
           </div>
         </section>
 
-        <!-- 13. Related Concepts -->
+        <!-- 10. Quick Revision -->
         <section class="fastapi-section-block">
-          <h2>8. Related Concepts</h2>
+          <h2>10. Quick Revision</h2>
+          <div class="fastapi-callout">
+            <strong>Remember These Key Points:</strong>
+            <ul style="margin-top: 0.5rem; margin-bottom: 0;">
+              ${(m.quickRevision || m.checklist || []).map(pt => `<li>${pt}</li>`).join('')}
+            </ul>
+          </div>
+        </section>
+
+        <!-- Related Concepts -->
+        <section class="fastapi-section-block">
+          <h2>Related Topics</h2>
           <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
             ${(m.relatedConcepts || []).map(rc => `
               <a href="#fastapi/topic/${rc.id}" class="btn btn-secondary btn-sm">${rc.label} &rarr;</a>
@@ -536,9 +566,9 @@ MLForge.fastapi.router = (function () {
           </div>
         </section>
 
-        <!-- 14. Interview Questions -->
+        <!-- Interview Questions -->
         <section class="fastapi-section-block">
-          <h2>9. Module Interview Questions</h2>
+          <h2>Interview Questions</h2>
           ${(m.interviewQuestions || []).map(iq => `
             <div class="fastapi-qa-card">
               <div class="fastapi-qa-q" onclick="this.parentElement.classList.toggle('open')">
@@ -546,16 +576,16 @@ MLForge.fastapi.router = (function () {
                 <span style="font-size: 1.2rem; font-weight: 700;">+</span>
               </div>
               <div class="fastapi-qa-a">
-                <p style="margin-bottom: 0.6rem;"><strong>Answer:</strong> ${iq.a}</p>
-                ${iq.followUp ? `<div class="fastapi-callout" style="margin: 0;"><strong>Follow-Up:</strong> ${iq.followUp}</div>` : ''}
+                <p style="margin-bottom: 0.6rem;"><strong>Simple Answer:</strong> ${iq.a}</p>
+                ${iq.followUp ? `<div class="fastapi-callout" style="margin: 0;"><strong>Follow-Up Question:</strong> ${iq.followUp}</div>` : ''}
               </div>
             </div>
           `).join('')}
         </section>
 
-        <!-- 15. Practice Exercises + Module Checklist -->
+        <!-- Practice Exercises + Module Checklist -->
         <section class="fastapi-section-block">
-          <h2>10. Practice Exercises &amp; Module Checklist (${cl.percent}%)</h2>
+          <h2>Practice Exercises &amp; Progress Checklist (${cl.percent}%)</h2>
           ${(m.exercises || []).map(ex => {
             const exDone = MLForge.fastapi.storage.isExerciseCompleted(ex.id);
             return `
@@ -670,7 +700,7 @@ MLForge.fastapi.router = (function () {
       <div style="margin-bottom: 1.5rem;">
         <div class="fastapi-hero-badge">Hands-On Portfolio Builders</div>
         <h1 style="font-size: 2.1rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.5rem;">FastAPI Practical Projects (${projects.length})</h1>
-        <p style="color: var(--text-secondary); max-width: 820px;">Complete implementation blueprints with database schemas, folder structures, API endpoints, request/response examples, code, auth, testing, and deployment instructions.</p>
+        <p style="color: var(--text-secondary); max-width: 820px;">Step-by-step project guides written in simple English—with database tables, folder layouts, endpoints, sample JSON, code, login rules, testing, and deployment steps.</p>
       </div>
 
       <div class="fastapi-filter-tabs" id="fa-proj-tier-tabs">

@@ -522,17 +522,17 @@ MLForge.fastapi.tools = (function () {
     const FLOWS = {
       jwt: [
         { title: "1. Client Submits Credentials", detail: "POST /auth/login (OAuth2PasswordRequestForm) sends username & password over HTTPS." },
-        { title: "2. Argon2 Password Verification", detail: "pwdlib.PasswordHash.verify(plain, user.hashed_password) verifies hash in constant time." },
-        { title: "3. Issue Short-Lived Access + Refresh JWTs", detail: "Server signs 15m Access JWT (type='access', role='admin') + 7d Refresh JWT (stored in Redis)." },
-        { title: "4. Protected Route & RBAC Dependency", detail: "Client sends Authorization: Bearer <token>. Depends(get_current_user) decodes JWT; require_roles('admin') checks permissions." },
-        { title: "5. Token Refresh / Logout", detail: "When Access expires (401), client posts Refresh token to /auth/refresh for rotation; /logout deletes Refresh jti from Redis." }
+        { title: "2. Argon2 Password Check", detail: "pwdlib.PasswordHash.verify(plain, user.hashed_password) checks the saved password hash safely." },
+        { title: "3. Give Out Short Access + Refresh JWTs", detail: "Server creates a 15-min Access JWT (type='access', role='admin') and a 7-day Refresh JWT (saved in Redis)." },
+        { title: "4. Protected Route & Role Check", detail: "Client sends Authorization: Bearer <token>. Depends(get_current_user) reads the JWT; require_roles('admin') checks permissions." },
+        { title: "5. Token Refresh / Logout", detail: "When Access expires (401), client sends Refresh token to /auth/refresh for a new token; /logout deletes Refresh ID from Redis." }
       ],
       session: [
-        { title: "1. Client Submits Login Form", detail: "POST /login sends credentials over HTTPS." },
-        { title: "2. Server Creates Random Session ID", detail: "Server stores {user_id, role} inside Redis under session:<random_256bit_id> with TTL." },
-        { title: "3. Set HttpOnly Secure Cookie", detail: "Response attaches Set-Cookie: sid=...; HttpOnly; Secure; SameSite=Lax (invisible to JS XSS)." },
-        { title: "4. Automatic Browser Cookie Lookup", detail: "Every request includes the cookie; FastAPI dependency queries Redis to fetch active user." },
-        { title: "5. Instant Logout", detail: "POST /logout runs redis.delete('session:' + sid) — session is dead instantaneously." }
+        { title: "1. Client Submits Login Form", detail: "POST /login sends email and password over HTTPS." },
+        { title: "2. Server Saves Random Session ID", detail: "Server saves {user_id, role} inside Redis under session:<random_id> with an expiration timer." },
+        { title: "3. Set Safe Cookie", detail: "Response attaches Set-Cookie: sid=...; HttpOnly; Secure; SameSite=Lax (JavaScript cannot read or steal it)." },
+        { title: "4. Browser Sends Cookie Automatically", detail: "Every request carries the cookie; FastAPI checks Redis to find the logged-in user." },
+        { title: "5. Instant Logout", detail: "POST /logout runs redis.delete('session:' + sid) — the user is logged out immediately." }
       ]
     };
 
@@ -568,7 +568,7 @@ MLForge.fastapi.tools = (function () {
       <div class="fastapi-tool-card" id="tool-sqlalchemy">
         <span class="fastapi-badge">Tool 7 • SQLAlchemy 2.0 ORM</span>
         <h2 style="font-size: 1.35rem; font-weight: 700; margin: 0.4rem 0;">SQLAlchemy 2.0 Relationship Visualizer</h2>
-        <p style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 1rem;">Compare One-to-One, One-to-Many, and Many-to-Many foreign keys, cardinality diagrams, and copy-ready SQLAlchemy 2.0 <code>Mapped</code> models.</p>
+        <p style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 1rem;">Compare One-to-One, One-to-Many, and Many-to-Many foreign keys, link diagrams, and copy-ready SQLAlchemy 2.0 <code>Mapped</code> models.</p>
         <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem;" id="t7-rel-tabs">
           <button class="fastapi-filter-btn active" data-rel="1-m">One-to-Many (Department -> Students)</button>
           <button class="fastapi-filter-btn" data-rel="1-1">One-to-One (User -> Profile)</button>
