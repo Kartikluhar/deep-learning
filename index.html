@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MLForge — AI & ML Learning in Simple English with Developer Calculators & Visual Playgrounds</title>
-  <meta name="description" content="Learn AI, Machine Learning, Deep Learning, and Mathematics in plain, simple English with step-by-step numerical examples, real-life analogies, interactive playgrounds, and developer calculators.">
-  <meta name="keywords" content="machine learning, deep learning, neural networks, AI calculators, loss functions, backpropagation, CNN visualizer, gradient descent, math for ML">
+  <title>MLForge — Software Engineering, DSA, System Design, Cloud, SQL &amp; Backend Learning Platform</title>
+  <meta name="description" content="Learn Data Structures &amp; Algorithms, Git &amp; GitHub, System Design, SQL &amp; Databases, Cloud &amp; DevOps, Data Science &amp; Engineering, and FastAPI Backend in plain, simple English with interactive playgrounds, visualizers, and real-world projects.">
+  <meta name="keywords" content="data structures, algorithms, git, github, system design, sql, databases, cloud computing, devops, docker, kubernetes, data science, data engineering, fastapi, backend">
   <meta name="theme-color" content="#090d16">
 
   <!-- Typography: Inter & JetBrains Mono -->
@@ -30,6 +30,7 @@
   <link rel="stylesheet" href="css/devops.css">
   <link rel="stylesheet" href="css/dsde.css">
   <link rel="stylesheet" href="css/fastapi.css">
+  <link rel="stylesheet" href="css/ml.css">
   <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body>
@@ -66,16 +67,75 @@
             <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
             <span class="nav-item-text">Dashboard</span>
           </a>
-          <a href="#calculators" class="nav-item" id="nav-calculators">
-            <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="16" y1="14" x2="16" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>
-            <span class="nav-item-text">Calculators</span>
-            <span class="nav-item-badge">21+</span>
+          <a href="#bookmarks" class="nav-item" id="nav-bookmarks">
+            <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <span class="nav-item-text">Saved Bookmarks</span>
           </a>
-          <a href="#playground/neuron" class="nav-item" id="nav-playground">
+        </div>
+
+        <!-- Group: Machine Learning & Deep Learning -->
+        <div class="nav-group sidebar-ml-section" id="sidebar-ml-group">
+          <div class="nav-group-title" style="color: #818cf8; display: flex; align-items: center; justify-content: space-between;">
+            <span>Machine Learning &amp; DL</span>
+            <span class="badge badge-ml" style="font-size: 0.6rem;">PRO</span>
+          </div>
+
+          <a href="#ml/dashboard" class="nav-item" id="nav-ml-dashboard">
+            <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            <span class="nav-item-text">ML Dashboard</span>
+          </a>
+
+          <a href="#ml/roadmap" class="nav-item" id="nav-ml-roadmap">
+            <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+            <span class="nav-item-text">Learning Roadmap</span>
+            <span class="nav-item-badge" style="background: var(--color-ml-light); color: #a5b4fc;">14 Mods</span>
+          </a>
+
+          <a href="#ml/modules" class="nav-item" id="nav-ml-modules">
+            <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            <span class="nav-item-text">Modules &amp; Lessons</span>
+          </a>
+
+          <a href="#ml/labs" class="nav-item" id="nav-ml-labs">
             <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-            <span class="nav-item-text">Visual Playgrounds</span>
-            <span class="nav-item-badge" style="background: var(--color-primary-light); color: var(--color-accent-cyan);">6 Tools</span>
+            <span class="nav-item-text">Interactive ML Labs</span>
+            <span class="nav-item-badge">6</span>
           </a>
+
+          <a href="#ml/projects" class="nav-item" id="nav-ml-projects">
+            <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            <span class="nav-item-text">Real-World Projects</span>
+            <span class="nav-item-badge" style="background: rgba(16, 185, 129, 0.15); color: #10b981;">15</span>
+          </a>
+
+          <a href="#ml/quizzes" class="nav-item" id="nav-ml-quizzes">
+            <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span class="nav-item-text">Quizzes &amp; Practice</span>
+          </a>
+
+          <a href="#ml/interview" class="nav-item" id="nav-ml-interview">
+            <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <span class="nav-item-text">Interview Prep</span>
+          </a>
+
+          <a href="#ml/progress" class="nav-item" id="nav-ml-progress">
+            <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <span class="nav-item-text">My Progress</span>
+          </a>
+
+          <!-- Collapsible Syllabus Accordion -->
+          <div class="sidebar-collapsible" style="margin-top: 0.25rem;">
+            <button class="sidebar-accordion-trigger" id="ml-topics-accordion-btn" type="button">
+              <span style="display: flex; align-items: center; gap: 0.5rem;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                <span>ML &amp; DL Syllabus</span>
+              </span>
+              <svg class="accordion-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="sidebar-accordion-content sidebar-ml-accordion-content" id="ml-topics-subnav">
+              <!-- Dynamically populated by MLForge.ml.app -->
+            </div>
+          </div>
         </div>
 
         <!-- Group: DSA — Data Structures & Algorithms -->
@@ -557,44 +617,6 @@
           </div>
         </div>
 
-        <!-- Group 2: Knowledge Curriculum -->
-        <div class="nav-group">
-          <div class="nav-group-title">Knowledge Curriculum</div>
-          <a href="#topics/supervised-vs-unsupervised" class="nav-item" id="nav-topic-ml">
-            <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-            <span class="nav-item-text">Machine Learning</span>
-          </a>
-          <a href="#topics/backpropagation" class="nav-item" id="nav-topic-dl">
-            <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><line x1="4.93" y1="4.93" x2="9.17" y2="9.17"/><line x1="14.83" y1="14.83" x2="19.07" y2="19.07"/><line x1="14.83" y1="9.17" x2="19.07" y2="4.93"/><line x1="4.93" y1="19.07" x2="9.17" y2="14.83"/></svg>
-            <span class="nav-item-text">Deep Learning</span>
-          </a>
-          <a href="#topics/linear-algebra-matrices" class="nav-item" id="nav-topic-math">
-            <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
-            <span class="nav-item-text">Mathematics for AI</span>
-          </a>
-        </div>
-
-        <!-- Group 3: Technical Reference -->
-        <div class="nav-group">
-          <div class="nav-group-title">Technical Reference</div>
-          <a href="#formulas" class="nav-item" id="nav-formulas">
-            <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-            <span class="nav-item-text">Formula Library</span>
-          </a>
-          <a href="#math-verification" class="nav-item" id="nav-math-verification">
-            <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-            <span class="nav-item-text">Math Verification</span>
-            <span class="nav-item-badge" style="background: var(--color-primary-light); color: var(--color-primary);">Test</span>
-          </a>
-          <a href="#code" class="nav-item" id="nav-code">
-            <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-            <span class="nav-item-text">Code Reference</span>
-          </a>
-          <a href="#bookmarks" class="nav-item" id="nav-bookmarks">
-            <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-            <span class="nav-item-text">Saved Bookmarks</span>
-          </a>
-        </div>
       </nav>
 
       <div class="sidebar-footer">
@@ -618,7 +640,7 @@
           <!-- Omnisearch Trigger Pill -->
           <button class="search-trigger-btn" id="search-trigger-btn">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <span>Search tools, formulas, topics...</span>
+            <span>Search topics, tools, commands...</span>
             <kbd class="search-shortcut-badge">Ctrl+K</kbd>
           </button>
         </div>
@@ -654,17 +676,17 @@
         <svg class="mobile-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
         <span class="mobile-nav-label">Dashboard</span>
       </a>
-      <a href="#calculators" class="mobile-nav-link" data-route="calculators">
-        <svg class="mobile-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="16" y1="14" x2="16" y2="18"/></svg>
-        <span class="mobile-nav-label">Calculators</span>
+      <a href="#dsa/dashboard" class="mobile-nav-link" data-route="dsa">
+        <svg class="mobile-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <span class="mobile-nav-label">DSA</span>
       </a>
-      <a href="#playground/neuron" class="mobile-nav-link" data-route="playground">
-        <svg class="mobile-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-        <span class="mobile-nav-label">Playground</span>
+      <a href="#sysdesign/dashboard" class="mobile-nav-link" data-route="sysdesign">
+        <svg class="mobile-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        <span class="mobile-nav-label">SysDesign</span>
       </a>
-      <a href="#topics" class="mobile-nav-link" data-route="topics">
-        <svg class="mobile-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-        <span class="mobile-nav-label">Topics</span>
+      <a href="#sql/dashboard" class="mobile-nav-link" data-route="sql">
+        <svg class="mobile-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <span class="mobile-nav-label">SQL</span>
       </a>
       <button class="mobile-nav-link" id="mobile-bottom-search-btn" aria-label="Quick Search">
         <svg class="mobile-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -691,19 +713,6 @@
   <script src="js/math-renderer.js?v=3"></script>
   <script src="js/storage.js?v=3"></script>
   <script src="js/ui.js?v=3"></script>
-  <script src="js/data/topics.js?v=3"></script>
-  <script src="js/data/formulas.js?v=3"></script>
-  <script src="js/data/code-examples.js?v=3"></script>
-  <script src="js/calculators/neural-network.js?v=3"></script>
-  <script src="js/calculators/machine-learning.js?v=3"></script>
-  <script src="js/calculators/mathematics.js?v=3"></script>
-  <script src="js/calculators/project-planning.js?v=3"></script>
-  <script src="js/visualizations/neuron-playground.js?v=3"></script>
-  <script src="js/visualizations/activation-functions.js?v=3"></script>
-  <script src="js/visualizations/gradient-descent.js?v=3"></script>
-  <script src="js/visualizations/cnn-visualizer.js?v=3"></script>
-  <script src="js/visualizations/architecture-builder.js?v=3"></script>
-  <script src="js/visualizations/fit-explorer.js?v=3"></script>
 
   <!-- Data Structures & Algorithms (DSA) Module -->
   <script src="js/dsa/dsa-storage.js?v=1"></script>
@@ -792,6 +801,21 @@
   <script src="js/fastapi/fastapi-tools.js?v=1"></script>
   <script src="js/fastapi/fastapi-router.js?v=1"></script>
   <script src="js/fastapi/fastapi-app.js?v=1"></script>
+
+  <!-- Machine Learning & Deep Learning Module -->
+  <script src="js/ml/ml-storage.js?v=1"></script>
+  <script src="js/ml/ml-highlighter.js?v=1"></script>
+  <script src="js/ml/ml-diagrams.js?v=1"></script>
+  <script src="js/ml/ml-labs.js?v=1"></script>
+  <script src="js/ml/ml-data-curriculum-1.js?v=1"></script>
+  <script src="js/ml/ml-data-curriculum-2.js?v=1"></script>
+  <script src="js/ml/ml-data-curriculum-3.js?v=1"></script>
+  <script src="js/ml/ml-data-curriculum-4.js?v=1"></script>
+  <script src="js/ml/ml-data-curriculum-5.js?v=1"></script>
+  <script src="js/ml/ml-data-projects.js?v=1"></script>
+  <script src="js/ml/ml-data-practice.js?v=1"></script>
+  <script src="js/ml/ml-router.js?v=1"></script>
+  <script src="js/ml/ml-app.js?v=1"></script>
 
   <script src="js/search.js?v=3"></script>
   <script src="js/router.js?v=3"></script>

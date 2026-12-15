@@ -143,6 +143,45 @@ MLForge.ui = (function () {
       const isSQL = (window.location.hash || '').startsWith('#sql');
       const isDevOps = (window.location.hash || '').startsWith('#devops');
       const isFastAPI = (window.location.hash || '').startsWith('#fastapi');
+      const isML = (window.location.hash || '').startsWith('#ml');
+
+      if (isML) {
+        const lastML = (MLForge.ml && MLForge.ml.storage) ? MLForge.ml.storage.getLastLesson() : null;
+        panel.innerHTML = `
+          <div class="context-panel-header">
+            <div class="context-panel-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/></svg>
+              ML &amp; DL Companion
+            </div>
+          </div>
+          <div class="card" style="padding: 1rem;">
+            <div style="font-size: 0.775rem; font-weight: 700; text-transform: uppercase; color: #a5b4fc; margin-bottom: 0.5rem;">Quick Navigation</div>
+            <div style="display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.8rem;">
+              <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-secondary);">Omnisearch</span> <kbd style="background: var(--bg-badge); padding: 2px 6px; border-radius: 4px; font-family: var(--font-mono); font-size: 0.7rem;">Ctrl+K</kbd></div>
+              <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-secondary);">ML Shortcut</span> <kbd style="background: var(--bg-badge); padding: 2px 6px; border-radius: 4px; font-family: var(--font-mono); font-size: 0.7rem;">G M</kbd></div>
+              <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-secondary);">Roadmap</span> <a href="#ml/roadmap" style="color: #a5b4fc;">Open &rarr;</a></div>
+              <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-secondary);">Interactive Labs (6)</span> <a href="#ml/labs" style="color: #a5b4fc;">Open &rarr;</a></div>
+              <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-secondary);">Projects (15)</span> <a href="#ml/projects" style="color: #a5b4fc;">Open &rarr;</a></div>
+            </div>
+          </div>
+          <div class="card" style="padding: 1rem;">
+            <div style="font-size: 0.775rem; font-weight: 700; text-transform: uppercase; color: #10b981; margin-bottom: 0.5rem;">Golden ML Habits</div>
+            <ul style="font-size: 0.8rem; color: var(--text-secondary); display: flex; flex-direction: column; gap: 0.5rem; line-height: 1.4;">
+              <li>• <strong>Split First:</strong> Never fit scalers, encoders, or imputers on the full dataset before splitting.</li>
+              <li>• <strong>Baseline First:</strong> Beat a simple <code>Dummy</code> or linear model before trying complex ensembles or deep nets.</li>
+              <li>• <strong>Pick the Right Metric:</strong> Use PR-AUC / F1 on imbalanced classes instead of Accuracy.</li>
+              <li>• <strong>Save the Full Pipeline:</strong> Bundle preprocessing + model together with <code>joblib</code>.</li>
+            </ul>
+          </div>
+          ${lastML ? `
+            <div class="card" style="padding: 1rem;">
+              <div style="font-size: 0.775rem; font-weight: 700; text-transform: uppercase; color: #38bdf8; margin-bottom: 0.4rem;">Last Visited Lesson</div>
+              <a href="#ml/topic/${lastML.id}" style="font-size: 0.84rem; font-weight: 600; color: var(--text-main); text-decoration: none;">M${lastML.moduleNumber}: ${lastML.title} &rarr;</a>
+            </div>
+          ` : ''}
+        `;
+        return;
+      }
 
       if (isFastAPI) {
         const lastMod = (MLForge.fastapi && MLForge.fastapi.storage) ? MLForge.fastapi.storage.getLastTopic() : null;
@@ -418,16 +457,21 @@ MLForge.ui = (function () {
             <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-secondary);">Open Search</span> <kbd style="background: var(--bg-badge); padding: 2px 6px; border-radius: 4px; font-family: var(--font-mono); font-size: 0.7rem;">Ctrl+K</kbd></div>
             <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-secondary);">Toggle Theme</span> <kbd style="background: var(--bg-badge); padding: 2px 6px; border-radius: 4px; font-family: var(--font-mono); font-size: 0.7rem;">T</kbd></div>
             <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-secondary);">Go to Dashboard</span> <kbd style="background: var(--bg-badge); padding: 2px 6px; border-radius: 4px; font-family: var(--font-mono); font-size: 0.7rem;">G D</kbd></div>
-            <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-secondary);">Calculators</span> <kbd style="background: var(--bg-badge); padding: 2px 6px; border-radius: 4px; font-family: var(--font-mono); font-size: 0.7rem;">G C</kbd></div>
+            <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-secondary);">ML &amp; DL Hub</span> <kbd style="background: var(--bg-badge); padding: 2px 6px; border-radius: 4px; font-family: var(--font-mono); font-size: 0.7rem;">G M</kbd></div>
+            <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-secondary);">DSA Dashboard</span> <kbd style="background: var(--bg-badge); padding: 2px 6px; border-radius: 4px; font-family: var(--font-mono); font-size: 0.7rem;">G A</kbd></div>
+            <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-secondary);">Git Dashboard</span> <kbd style="background: var(--bg-badge); padding: 2px 6px; border-radius: 4px; font-family: var(--font-mono); font-size: 0.7rem;">G G</kbd></div>
           </div>
         </div>
         <div class="card" style="padding: 1rem;">
-          <div style="font-size: 0.775rem; font-weight: 700; text-transform: uppercase; color: var(--color-accent-violet); margin-bottom: 0.5rem;">Quick Rules of Thumb</div>
-          <ul style="font-size: 0.8rem; color: var(--text-secondary); display: flex; flex-direction: column; gap: 0.5rem; line-height: 1.4;">
-            <li>• <strong>Feature Scaling:</strong> Always calculate min/max or mean on training data only so the model does not cheat on unseen test data.</li>
-            <li>• <strong>Loss Functions:</strong> Use Cross-Entropy for categories (yes/no, classes) and MSE/MAE for predicting continuous numbers (prices, temperatures).</li>
-            <li>• <strong>SGD Momentum:</strong> Setting momentum to 0.9 helps gradient descent roll smoothly over bumps and avoid getting stuck.</li>
-          </ul>
+          <div style="font-size: 0.775rem; font-weight: 700; text-transform: uppercase; color: var(--color-accent-violet); margin-bottom: 0.5rem;">Quick Navigation</div>
+          <div style="display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.8rem;">
+            <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-secondary);">ML Roadmap (14 Mods)</span> <a href="#ml/roadmap" style="color: #a5b4fc;">Open &rarr;</a></div>
+            <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-secondary);">Interactive ML Labs</span> <a href="#ml/labs" style="color: #818cf8;">Open &rarr;</a></div>
+            <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-secondary);">DSA Problem Bank</span> <a href="#dsa/problem-bank" style="color: var(--color-accent-emerald);">Open &rarr;</a></div>
+            <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-secondary);">SQL Playground</span> <a href="#sql/playground" style="color: var(--color-accent-cyan);">Open &rarr;</a></div>
+            <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-secondary);">System Design Canvas</span> <a href="#sysdesign/playground" style="color: var(--color-sysdesign-amber);">Open &rarr;</a></div>
+            <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-secondary);">FastAPI Hub</span> <a href="#fastapi/dashboard" style="color: #14b8a6;">Open &rarr;</a></div>
+          </div>
         </div>
         <div class="card" style="padding: 1rem;">
           <div style="font-size: 0.775rem; font-weight: 700; text-transform: uppercase; color: var(--color-accent-emerald); margin-bottom: 0.5rem;">Recently Used</div>

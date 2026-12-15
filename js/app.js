@@ -63,6 +63,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (MLForge.fastapi.app) MLForge.fastapi.app.init();
   }
 
+  // 3i. Initialize Machine Learning & Deep Learning Module
+  if (MLForge.ml) {
+    if (MLForge.ml.router) MLForge.ml.router.init();
+    if (MLForge.ml.app) MLForge.ml.app.init();
+  }
+
   // 4. Bind Global Top-Bar & Sidebar Event Listeners
   const sidebarCollapseBtn = document.getElementById('sidebar-collapse-btn');
   if (sidebarCollapseBtn) {
@@ -120,7 +126,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Quick keyboard shortcuts (e.g. G D -> dashboard, G C -> calculators)
+  // Quick keyboard shortcuts (e.g. G D -> dashboard, G A -> DSA dashboard)
   let lastKey = '';
   let lastKeyTime = 0;
   window.addEventListener('keydown', (e) => {
@@ -131,14 +137,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (lastKey === 'g' && (now - lastKeyTime < 800)) {
       if (key === 'd') {
         window.location.hash = '#dashboard';
-      } else if (key === 'c') {
-        window.location.hash = '#calculators';
-      } else if (key === 'p') {
-        window.location.hash = '#playground/neuron';
-      } else if (key === 't') {
-        window.location.hash = '#topics';
-      } else if (key === 'f') {
-        window.location.hash = '#formulas';
+      } else if (key === 'm') {
+        window.location.hash = '#ml/dashboard';
       } else if (key === 'a') {
         window.location.hash = '#dsa/dashboard';
       } else if (key === 'b') {
@@ -155,5 +155,5 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  console.log("⚡ MLForge initialized successfully. Ready for machine learning computation.");
+  console.log("⚡ MLForge initialized successfully.");
 });
