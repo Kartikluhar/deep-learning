@@ -79,6 +79,12 @@ MLForge.router = (function () {
           return;
         }
         break;
+      case 'aptitude':
+        if (window.MLForge && window.MLForge.aptitude && window.MLForge.aptitude.router) {
+          window.MLForge.aptitude.router.handleRoute(parts.slice(1));
+          return;
+        }
+        break;
       default:
         renderDashboard();
         break;
@@ -155,7 +161,7 @@ MLForge.router = (function () {
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
           </div>
           <div>
-            <div class="stat-value">8</div>
+            <div class="stat-value">9</div>
             <div class="stat-label">Complete Engineering Tracks</div>
           </div>
         </div>
@@ -188,6 +194,26 @@ MLForge.router = (function () {
             <div class="stat-value">100%</div>
             <div class="stat-label">Fast, Private &amp; In Browser</div>
           </div>
+        </div>
+      </section>
+
+      <!-- Aptitude & Placements Highlight -->
+      <section style="margin-bottom: 2rem; background: linear-gradient(135deg, rgba(249, 115, 22, 0.14) 0%, rgba(251, 146, 60, 0.08) 100%); border: 1px solid rgba(249, 115, 22, 0.34); border-radius: var(--radius-lg); padding: 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap;">
+        <div style="flex: 1; min-width: 280px;">
+          <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
+            <span class="badge" style="background: rgba(249, 115, 22, 0.2); color: #fb923c; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;">NEW APTITUDE TRACK</span>
+            <span style="font-size: 0.8rem; color: var(--text-muted);">Beginner to Placement Ready</span>
+          </div>
+          <h2 style="font-size: 1.35rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.35rem;">Complete Aptitude Learning Platform</h2>
+          <p style="font-size: 0.875rem; color: var(--text-secondary); line-height: 1.5; margin: 0;">Master Quantitative Aptitude, Logical Reasoning, Verbal Ability, Data Interpretation, Analytical Reasoning, Placement Prep (10 company categories), and Mental Math across 82 simple-English lessons, 360+ practice questions, and 8 timed mock tests.</p>
+        </div>
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+          <a href="#aptitude/dashboard" class="btn btn-primary" style="background: linear-gradient(135deg, #f97316 0%, #ea580c 100%); border: none;">
+            Explore Aptitude Hub &rarr;
+          </a>
+          <a href="#aptitude/mock-tests" class="btn btn-secondary" style="border-color: rgba(249, 115, 22, 0.4); color: #fb923c;">
+            Mock Tests (8)
+          </a>
         </div>
       </section>
 
@@ -281,6 +307,15 @@ MLForge.router = (function () {
         </div>
 
         <div class="dashboard-tools-grid">
+          <a href="#aptitude/dashboard" class="card card-interactive">
+            <div class="card-header">
+              <span class="badge" style="background:rgba(249,115,22,0.14);color:#fb923c;border:1px solid rgba(249,115,22,0.3);">Aptitude</span>
+              <span style="font-size: 0.75rem; color: var(--text-muted);">7 Modules • 82 Lessons</span>
+            </div>
+            <h3 class="card-title">Aptitude &amp; Placement Prep</h3>
+            <p class="card-subtitle">Quant, Logical Reasoning, Verbal, DI, Analytical, 10 company categories, Mental Math drill, 360+ Qs &amp; 8 timed mock tests.</p>
+          </a>
+
           <a href="#ml/dashboard" class="card card-interactive">
             <div class="card-header">
               <span class="badge badge-violet">ML &amp; DL</span>

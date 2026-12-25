@@ -31,6 +31,7 @@
   <link rel="stylesheet" href="css/dsde.css">
   <link rel="stylesheet" href="css/fastapi.css">
   <link rel="stylesheet" href="css/ml.css">
+  <link rel="stylesheet" href="css/aptitude.css">
   <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body>
@@ -134,6 +135,76 @@
             </button>
             <div class="sidebar-accordion-content sidebar-ml-accordion-content" id="ml-topics-subnav">
               <!-- Dynamically populated by MLForge.ml.app -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Group: Aptitude (Quant, LR, Verbal, DI, Placements) -->
+        <div class="nav-group sidebar-aptitude-section" id="sidebar-aptitude-group">
+          <div class="nav-group-title" style="color: #fb923c; display: flex; align-items: center; justify-content: space-between;">
+            <span>Aptitude &amp; Placements</span>
+            <span class="badge badge-aptitude" style="font-size: 0.6rem;">NEW</span>
+          </div>
+
+          <a href="#aptitude/dashboard" class="nav-item" id="nav-apt-dashboard">
+            <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            <span class="nav-item-text">Aptitude Hub</span>
+          </a>
+
+          <a href="#aptitude/roadmap" class="nav-item" id="nav-apt-roadmap">
+            <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+            <span class="nav-item-text">Learning Roadmap</span>
+            <span class="nav-item-badge" style="background: rgba(249,115,22,0.14); color: #fb923c;">7 Mods</span>
+          </a>
+
+          <a href="#aptitude/modules" class="nav-item" id="nav-apt-modules">
+            <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            <span class="nav-item-text">Modules &amp; Lessons</span>
+            <span class="nav-item-badge">82</span>
+          </a>
+
+          <a href="#aptitude/practice" class="nav-item" id="nav-apt-practice">
+            <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span class="nav-item-text">Practice &amp; Quizzes</span>
+            <span class="nav-item-badge" style="background: rgba(16,185,129,0.14); color: #34d399;">360+</span>
+          </a>
+
+          <a href="#aptitude/mock-tests" class="nav-item" id="nav-apt-mocks">
+            <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span class="nav-item-text">Mock Tests</span>
+            <span class="nav-item-badge">8</span>
+          </a>
+
+          <a href="#aptitude/formulas" class="nav-item" id="nav-apt-formulas">
+            <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span class="nav-item-text">Formulas &amp; Shortcuts</span>
+          </a>
+
+          <a href="#aptitude/placement" class="nav-item" id="nav-apt-placement">
+            <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+            <span class="nav-item-text">Placement Prep (10)</span>
+          </a>
+
+          <a href="#aptitude/mental-math" class="nav-item" id="nav-apt-drill">
+            <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span class="nav-item-text">Mental Math Drill</span>
+          </a>
+
+          <a href="#aptitude/progress" class="nav-item" id="nav-apt-progress">
+            <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <span class="nav-item-text">My Aptitude Progress</span>
+          </a>
+
+          <div class="sidebar-collapsible" style="margin-top: 0.25rem;">
+            <button class="sidebar-accordion-trigger" id="aptitude-topics-accordion-btn" type="button">
+              <span style="display: flex; align-items: center; gap: 0.5rem;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                <span>Aptitude Syllabus (82)</span>
+              </span>
+              <svg class="accordion-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="sidebar-accordion-content sidebar-aptitude-accordion-content" id="aptitude-topics-subnav">
+              <!-- Dynamically populated by MLForge.aptitude.app -->
             </div>
           </div>
         </div>
@@ -816,6 +887,30 @@
   <script src="js/ml/ml-data-practice.js?v=1"></script>
   <script src="js/ml/ml-router.js?v=1"></script>
   <script src="js/ml/ml-app.js?v=1"></script>
+
+  <!-- Aptitude & Placements Learning Platform Module -->
+  <script src="js/aptitude/aptitude-storage.js?v=1"></script>
+  <script src="js/aptitude/aptitude-data-meta.js?v=1"></script>
+  <script src="js/aptitude/aptitude-diagrams.js?v=1"></script>
+  <script src="js/aptitude/aptitude-data-quant-1.js?v=1"></script>
+  <script src="js/aptitude/aptitude-data-quant-2.js?v=1"></script>
+  <script src="js/aptitude/aptitude-data-reasoning.js?v=1"></script>
+  <script src="js/aptitude/aptitude-data-verbal.js?v=1"></script>
+  <script src="js/aptitude/aptitude-data-di.js?v=1"></script>
+  <script src="js/aptitude/aptitude-data-analytical.js?v=1"></script>
+  <script src="js/aptitude/aptitude-data-placement.js?v=1"></script>
+  <script src="js/aptitude/aptitude-data-tricks.js?v=1"></script>
+  <script src="js/aptitude/aptitude-data-formulas.js?v=1"></script>
+  <script src="js/aptitude/aptitude-data-questions-quant.js?v=1"></script>
+  <script src="js/aptitude/aptitude-data-questions-reasoning.js?v=1"></script>
+  <script src="js/aptitude/aptitude-data-questions-verbal-di.js?v=1"></script>
+  <script src="js/aptitude/aptitude-data-questions-extra.js?v=1"></script>
+  <script src="js/aptitude/aptitude-data-mocks.js?v=1"></script>
+  <script src="js/aptitude/aptitude-practice-engine.js?v=1"></script>
+  <script src="js/aptitude/aptitude-mock-engine.js?v=1"></script>
+  <script src="js/aptitude/aptitude-mental-drill.js?v=1"></script>
+  <script src="js/aptitude/aptitude-router.js?v=1"></script>
+  <script src="js/aptitude/aptitude-app.js?v=1"></script>
 
   <script src="js/search.js?v=3"></script>
   <script src="js/router.js?v=3"></script>

@@ -144,6 +144,47 @@ MLForge.ui = (function () {
       const isDevOps = (window.location.hash || '').startsWith('#devops');
       const isFastAPI = (window.location.hash || '').startsWith('#fastapi');
       const isML = (window.location.hash || '').startsWith('#ml');
+      const isAptitude = (window.location.hash || '').startsWith('#aptitude');
+
+      if (isAptitude) {
+        const lastApt = (MLForge.aptitude && MLForge.aptitude.storage) ? MLForge.aptitude.storage.getLastTopic() : null;
+        const incCount = (MLForge.aptitude && MLForge.aptitude.storage) ? MLForge.aptitude.storage.getIncorrectQuestions().length : 0;
+        panel.innerHTML = `
+          <div class="context-panel-header">
+            <div class="context-panel-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              Aptitude Companion
+            </div>
+          </div>
+          <div class="card" style="padding: 1rem;">
+            <div style="font-size: 0.775rem; font-weight: 700; text-transform: uppercase; color: #fb923c; margin-bottom: 0.5rem;">Quick Navigation</div>
+            <div style="display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.8rem;">
+              <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-secondary);">Aptitude Shortcut</span> <kbd style="background: var(--bg-badge); padding: 2px 6px; border-radius: 4px; font-family: var(--font-mono); font-size: 0.7rem;">G Q</kbd></div>
+              <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-secondary);">Roadmap (82)</span> <a href="#aptitude/roadmap" style="color: #fb923c;">Open &rarr;</a></div>
+              <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-secondary);">Practice Arena</span> <a href="#aptitude/practice" style="color: #fb923c;">Open &rarr;</a></div>
+              <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-secondary);">Mock Tests (8)</span> <a href="#aptitude/mock-tests" style="color: #fb923c;">Open &rarr;</a></div>
+              <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-secondary);">Formulas (14)</span> <a href="#aptitude/formulas" style="color: #fb923c;">Open &rarr;</a></div>
+              <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-secondary);">Mental Math Drill</span> <a href="#aptitude/mental-math" style="color: #fb923c;">Open &rarr;</a></div>
+            </div>
+          </div>
+          <div class="card" style="padding: 1rem;">
+            <div style="font-size: 0.775rem; font-weight: 700; text-transform: uppercase; color: #10b981; margin-bottom: 0.5rem;">Exam Speed Habits</div>
+            <ul style="font-size: 0.8rem; color: var(--text-secondary); display: flex; flex-direction: column; gap: 0.5rem; line-height: 1.4;">
+              <li>• <strong>Accuracy First:</strong> Avoid rushing—wrong answers hurt double with negative marking.</li>
+              <li>• <strong>Two-Pass Rule:</strong> Clear ≤45s easy questions first; mark hard ones for Pass 2.</li>
+              <li>• <strong>Draw Sketches:</strong> Always draw Seating, Directions, and Family Trees.</li>
+              <li>• <strong>Incorrect Queue:</strong> ${incCount} question(s) waiting for retry.</li>
+            </ul>
+          </div>
+          ${lastApt ? `
+            <div class="card" style="padding: 1rem;">
+              <div style="font-size: 0.775rem; font-weight: 700; text-transform: uppercase; color: #38bdf8; margin-bottom: 0.4rem;">Last Visited Lesson</div>
+              <a href="#aptitude/topic/${lastApt.id}" style="font-size: 0.84rem; font-weight: 600; color: var(--text-main); text-decoration: none;">M${lastApt.moduleNumber}: ${lastApt.title} &rarr;</a>
+            </div>
+          ` : ''}
+        `;
+        return;
+      }
 
       if (isML) {
         const lastML = (MLForge.ml && MLForge.ml.storage) ? MLForge.ml.storage.getLastLesson() : null;

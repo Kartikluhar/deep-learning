@@ -69,6 +69,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (MLForge.ml.app) MLForge.ml.app.init();
   }
 
+  // 3j. Initialize Aptitude Learning Platform Module
+  if (MLForge.aptitude) {
+    if (MLForge.aptitude.router) MLForge.aptitude.router.init();
+    if (MLForge.aptitude.app) MLForge.aptitude.app.init();
+  }
+
   // 4. Bind Global Top-Bar & Sidebar Event Listeners
   const sidebarCollapseBtn = document.getElementById('sidebar-collapse-btn');
   if (sidebarCollapseBtn) {
@@ -147,6 +153,8 @@ document.addEventListener('DOMContentLoaded', () => {
         window.location.hash = '#git/dashboard';
       } else if (key === 'k') {
         window.location.hash = '#git/commands';
+      } else if (key === 'q') {
+        window.location.hash = '#aptitude/dashboard';
       }
       lastKey = '';
     } else {
