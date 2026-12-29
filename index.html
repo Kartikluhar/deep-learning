@@ -31,6 +31,7 @@
   <link rel="stylesheet" href="css/dsde.css">
   <link rel="stylesheet" href="css/fastapi.css">
   <link rel="stylesheet" href="css/ml.css">
+  <link rel="stylesheet" href="css/genai.css">
   <link rel="stylesheet" href="css/aptitude.css">
   <link rel="stylesheet" href="css/responsive.css">
 </head>
@@ -72,6 +73,76 @@
             <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
             <span class="nav-item-text">Saved Bookmarks</span>
           </a>
+        </div>
+
+        <!-- Group: Artificial Intelligence & Generative AI -->
+        <div class="nav-group sidebar-genai-section" id="sidebar-genai-group">
+          <div class="nav-group-title" style="color: #f0abfc; display: flex; align-items: center; justify-content: space-between;">
+            <span>AI &amp; Generative AI</span>
+            <span class="badge badge-genai" style="font-size: 0.6rem;">NEW</span>
+          </div>
+
+          <a href="#genai/dashboard" class="nav-item" id="nav-genai-dashboard">
+            <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <span class="nav-item-text">AI &amp; GenAI Hub</span>
+          </a>
+
+          <a href="#genai/roadmap" class="nav-item" id="nav-genai-roadmap">
+            <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+            <span class="nav-item-text">24-Module Roadmap</span>
+            <span class="nav-item-badge" style="background: var(--color-genai-light); color: var(--color-genai-text);">24</span>
+          </a>
+
+          <a href="#genai/models" class="nav-item" id="nav-genai-models">
+            <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+            <span class="nav-item-text">Models Explorer</span>
+          </a>
+
+          <a href="#genai/comparisons" class="nav-item" id="nav-genai-comparisons">
+            <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            <span class="nav-item-text">Comparisons</span>
+            <span class="nav-item-badge">18</span>
+          </a>
+
+          <a href="#genai/labs" class="nav-item" id="nav-genai-labs">
+            <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <span class="nav-item-text">Interactive Labs</span>
+            <span class="nav-item-badge">6</span>
+          </a>
+
+          <a href="#genai/projects" class="nav-item" id="nav-genai-projects">
+            <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            <span class="nav-item-text">GenAI Projects</span>
+            <span class="nav-item-badge" style="background: rgba(16, 185, 129, 0.15); color: #10b981;">27</span>
+          </a>
+
+          <a href="#genai/quizzes" class="nav-item" id="nav-genai-quizzes">
+            <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span class="nav-item-text">Quizzes &amp; Prompts</span>
+          </a>
+
+          <a href="#genai/interview" class="nav-item" id="nav-genai-interview">
+            <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span class="nav-item-text">Interview Bank</span>
+          </a>
+
+          <a href="#genai/progress" class="nav-item" id="nav-genai-progress">
+            <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <span class="nav-item-text">My GenAI Progress</span>
+          </a>
+
+          <div class="sidebar-collapsible" style="margin-top: 0.25rem;">
+            <button class="sidebar-accordion-trigger" id="genai-topics-accordion-btn" type="button">
+              <span style="display: flex; align-items: center; gap: 0.5rem;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                <span>AI &amp; GenAI Syllabus</span>
+              </span>
+              <svg class="accordion-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="sidebar-accordion-content sidebar-genai-accordion-content" id="genai-topics-subnav">
+              <!-- Dynamically populated by MLForge.genai.app -->
+            </div>
+          </div>
         </div>
 
         <!-- Group: Machine Learning & Deep Learning -->
@@ -887,6 +958,24 @@
   <script src="js/ml/ml-data-practice.js?v=1"></script>
   <script src="js/ml/ml-router.js?v=1"></script>
   <script src="js/ml/ml-app.js?v=1"></script>
+
+  <!-- Artificial Intelligence & Generative AI Module -->
+  <script src="js/genai/genai-storage.js?v=1"></script>
+  <script src="js/genai/genai-highlighter.js?v=1"></script>
+  <script src="js/genai/genai-diagrams.js?v=1"></script>
+  <script src="js/genai/genai-data-meta.js?v=1"></script>
+  <script src="js/genai/genai-data-curriculum-1.js?v=1"></script>
+  <script src="js/genai/genai-data-curriculum-2.js?v=1"></script>
+  <script src="js/genai/genai-data-curriculum-3.js?v=1"></script>
+  <script src="js/genai/genai-data-curriculum-4.js?v=1"></script>
+  <script src="js/genai/genai-data-curriculum-5.js?v=1"></script>
+  <script src="js/genai/genai-data-curriculum-6.js?v=1"></script>
+  <script src="js/genai/genai-data-comparisons.js?v=1"></script>
+  <script src="js/genai/genai-data-projects.js?v=1"></script>
+  <script src="js/genai/genai-data-practice.js?v=1"></script>
+  <script src="js/genai/genai-labs.js?v=1"></script>
+  <script src="js/genai/genai-router.js?v=1"></script>
+  <script src="js/genai/genai-app.js?v=1"></script>
 
   <!-- Aptitude & Placements Learning Platform Module -->
   <script src="js/aptitude/aptitude-storage.js?v=1"></script>

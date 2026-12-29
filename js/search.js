@@ -475,6 +475,7 @@ MLForge.search = (function () {
     if (cat === 'Formulas') return 'badge-amber';
     if (cat === 'Code Examples') return 'badge-emerald';
     if (cat && cat.startsWith('System Design')) return 'badge-sysdesign-amber';
+    if (cat && (cat.includes('GenAI') || cat === 'AI & GenAI')) return 'badge-genai';
     return 'badge-blue';
   }
 

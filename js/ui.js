@@ -144,7 +144,47 @@ MLForge.ui = (function () {
       const isDevOps = (window.location.hash || '').startsWith('#devops');
       const isFastAPI = (window.location.hash || '').startsWith('#fastapi');
       const isML = (window.location.hash || '').startsWith('#ml');
+      const isGenAI = (window.location.hash || '').startsWith('#genai');
       const isAptitude = (window.location.hash || '').startsWith('#aptitude');
+
+      if (isGenAI) {
+        const lastGenAI = (MLForge.genai && MLForge.genai.storage) ? MLForge.genai.storage.getLastLesson() : null;
+        panel.innerHTML = `
+          <div class="context-panel-header">
+            <div class="context-panel-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e879f9" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              AI &amp; GenAI Companion
+            </div>
+          </div>
+          <div class="card" style="padding: 1rem;">
+            <div style="font-size: 0.775rem; font-weight: 700; text-transform: uppercase; color: #f0abfc; margin-bottom: 0.5rem;">Quick Navigation</div>
+            <div style="display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.8rem;">
+              <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-secondary);">GenAI Shortcut</span> <kbd style="background: var(--bg-badge); padding: 2px 6px; border-radius: 4px; font-family: var(--font-mono); font-size: 0.7rem;">G I</kbd></div>
+              <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-secondary);">Roadmap (24)</span> <a href="#genai/roadmap" style="color: #f0abfc;">Open &rarr;</a></div>
+              <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-secondary);">Interactive Labs (6)</span> <a href="#genai/labs" style="color: #f0abfc;">Open &rarr;</a></div>
+              <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-secondary);">Comparisons (18)</span> <a href="#genai/comparisons" style="color: #f0abfc;">Open &rarr;</a></div>
+              <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-secondary);">Models Explorer</span> <a href="#genai/models" style="color: #f0abfc;">Open &rarr;</a></div>
+              <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-secondary);">Projects (27)</span> <a href="#genai/projects" style="color: #f0abfc;">Open &rarr;</a></div>
+            </div>
+          </div>
+          <div class="card" style="padding: 1rem;">
+            <div style="font-size: 0.775rem; font-weight: 700; text-transform: uppercase; color: #10b981; margin-bottom: 0.5rem;">Golden GenAI Habits</div>
+            <ul style="font-size: 0.8rem; color: var(--text-secondary); display: flex; flex-direction: column; gap: 0.5rem; line-height: 1.4;">
+              <li>• <strong>Prompt → RAG → Fine-Tune:</strong> Always climb the ladder from simplest to heaviest.</li>
+              <li>• <strong>Eval Before Shipping:</strong> Keep a golden dataset + faithfulness checks in CI.</li>
+              <li>• <strong>Protect Keys &amp; Tools:</strong> Keep API keys server-side; enforce least-privilege + human approval on agents.</li>
+              <li>• <strong>Hybrid Retrieval:</strong> Combine BM25 + dense vectors + reranking for production RAG.</li>
+            </ul>
+          </div>
+          ${lastGenAI ? `
+            <div class="card" style="padding: 1rem;">
+              <div style="font-size: 0.775rem; font-weight: 700; text-transform: uppercase; color: #38bdf8; margin-bottom: 0.4rem;">Last Visited Lesson</div>
+              <a href="#genai/topic/${lastGenAI.id}" style="font-size: 0.84rem; font-weight: 600; color: var(--text-main); text-decoration: none;">M${lastGenAI.moduleNumber}: ${lastGenAI.title} &rarr;</a>
+            </div>
+          ` : ''}
+        `;
+        return;
+      }
 
       if (isAptitude) {
         const lastApt = (MLForge.aptitude && MLForge.aptitude.storage) ? MLForge.aptitude.storage.getLastTopic() : null;

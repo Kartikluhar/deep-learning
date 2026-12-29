@@ -69,6 +69,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (MLForge.ml.app) MLForge.ml.app.init();
   }
 
+  // 3i-b. Initialize AI & Generative AI Module
+  if (MLForge.genai) {
+    if (MLForge.genai.router) MLForge.genai.router.init();
+    if (MLForge.genai.app) MLForge.genai.app.init();
+  }
+
   // 3j. Initialize Aptitude Learning Platform Module
   if (MLForge.aptitude) {
     if (MLForge.aptitude.router) MLForge.aptitude.router.init();
@@ -145,6 +151,8 @@ document.addEventListener('DOMContentLoaded', () => {
         window.location.hash = '#dashboard';
       } else if (key === 'm') {
         window.location.hash = '#ml/dashboard';
+      } else if (key === 'i') {
+        window.location.hash = '#genai/dashboard';
       } else if (key === 'a') {
         window.location.hash = '#dsa/dashboard';
       } else if (key === 'b') {

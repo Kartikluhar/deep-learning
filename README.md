@@ -125,6 +125,15 @@ Dual specialization learning tracks taking students and developers from mathemat
 
 ---
 
+### 7. Artificial Intelligence & Generative AI Platform (24-Module Complete Roadmap)
+Comprehensive beginner-to-production Generative AI & LLM Engineering track in simple English:
+- **24 Structured Modules & 32+ Deep Lessons**: AI Fundamentals & Search (BFS/DFS/A*/Minimax), Math & Information Theory, Python for AI, Classic NLP, Transformer Architecture, LLMs & Quantization, Popular Models (GPT, Gemini, Claude, Llama, Mistral, DeepSeek, Qwen, Phi), Prompt Engineering, LLM APIs, Embeddings & Vector DBs, Naive & Advanced RAG, Modern LangChain (LCEL), LangGraph, AI Agents & Frameworks, Model Context Protocol (MCP), Fine-Tuning (LoRA/QLoRA/PEFT/TRL), Hugging Face, Multimodal AI & Diffusion, 15 GenAI Tools, Full-Stack AI App Dev, Evaluation & Observability (RAGAS/DeepEval/LangSmith/Langfuse/Phoenix), AI Security & OWASP LLM/Agentic Top 10, Serving & Scaling (Ollama/vLLM/TGI/KV Cache/K8s), and Emerging Frontier Topics.
+- **6 Interactive Browser Labs**: Attention Heatmap Explorer, Sampling & Cost Simulator, Chunking & Cosine Similarity Playground, Prompt Engineering Workbench, Model Cost Comparator, and RAG vs Fine-Tuning Strategy Wizard.
+- **18 Dedicated Comparison Guides** & **27 Practical Projects** (7 Beginner, 10 Intermediate, 10 Advanced) with architecture flows, code snippets, expected outputs, errors, and improvements.
+- **Extensible Models Explorer**, **24 Module Quizzes**, **Prompt Exercises**, and **Curated Interview Bank**.
+
+---
+
 ## 📁 Project Structure
 
 ```
